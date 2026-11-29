@@ -126,3 +126,33 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .headline .l2, body.mode-grid .headline .l2 { font-size: 22px; }   /* small enough to leave a gap before "Read the story" beside it */
   .story-link, body.mode-grid .story-link { font-size: 10px; }
 }
+
+/* ---------- phone polish ---------- */
+/* small phones (360–380px): the title and "Read the story" no longer touch */
+@media (max-width: 380px) {
+  .headline .l2, body.mode-grid .headline .l2 { font-size: 26px; }
+  .story-link, body.mode-grid .story-link { font-size: 11px; letter-spacing: .04em; }
+}
+/* thumb-sized controls: at least 44 x 44 px (Apple's and Google's minimum for a tap target) */
+@media (max-width: 640px) {
+  .switch button { padding: 14px; }
+  .stage.ring ~ .sound { width: 44px; height: 44px; }
+  .story-link, body.mode-grid .story-link { min-height: 44px; display: inline-flex; align-items: center; }
+}
+/* phones on their side (short and wide): the desktop layout in a tiny window needs less */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hint { display: none; }
+  .headline .l1 { font-size: 14px; }
+  .headline .l2 { font-size: 40px; }
+  .profile { left: auto; right: var(--gr); top: calc(12px + env(safe-area-inset-top, 0px)); transform: none; }   /* top right, where the hidden keyboard hint was */
+  .avatar { width: 44px; height: 44px; }
+  .count { top: calc(16px + env(safe-area-inset-top, 0px)); }
+}
+/* short phones: the shoe text gets more room, so the description is not cut off */
+@media (max-width: 800px) and (max-height: 700px) {
+  #modal .m-inner { grid-template-rows: minmax(0, 50%) minmax(0, 1fr); }
+  #modal .m-thumbs button { width: 62px; height: 48px; padding: 4px; }
+  #modal .m-name { font-size: 30px; }
+  #modal .m-text { gap: 12px; padding-top: 18px; }
+  #modal .m-note { font-size: 16px; line-height: 1.5; }
+}
