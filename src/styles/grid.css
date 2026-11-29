@@ -46,7 +46,7 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
   display: grid; grid-template-columns: repeat(3, var(--cw));
   border-top: 1px dashed var(--ink-soft); border-left: 1px dashed var(--ink-soft);
 }
-.g-cell { height: calc(var(--cw) * .9); background: var(--offwhite); border-right: 1px dashed var(--ink-soft); border-bottom: 1px dashed var(--ink-soft); }
+.g-cell { height: calc(var(--cw) * .9); background: #fefffe; border-right: 1px dashed var(--ink-soft); border-bottom: 1px dashed var(--ink-soft); }
 .g-top img, .g-cell img {
   position: absolute; left: 50%; top: 50%; height: auto; max-width: none;
   transform: translate(-50%, -50%);   /* standing on the sole, level, like a shoe on a shelf */
