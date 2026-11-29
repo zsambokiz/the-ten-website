@@ -71,6 +71,8 @@
 @media (max-width: 640px) and (max-height: 600px) { .g-name { font-size: 11px; } .g-name .g-num { font-size: 10px; } }
 /* phones held upright: all ten shoes on a full ring; the highlighted one is pulled out, bigger, at the top */
 .stage.ring .slot { opacity: 1; visibility: visible; }
+.stage.ring .wheel { transition: rotate .7s cubic-bezier(.22,.8,.25,1); }   /* the ring turns as one piece: all ten shoes move together */
+@media (prefers-reduced-motion: reduce) { .stage.ring .wheel { transition: none; } }
 .stage.ring .slot .shoe.drawn { transform: scale(var(--ring-k, .48)); }
 .stage.ring .slot.is-active .shoe.drawn,
 .stage.ring .slot.is-active .hit:hover .shoe.drawn,

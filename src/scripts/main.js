@@ -79,8 +79,8 @@ function fit() {
     /* s = length of a shoe on the ring, r = ring radius (shoes nearly touching), A = length of the highlighted shoe,
        which stands on the ring at 12 o'clock and reaches up towards the heading */
     const top = headBottom + 18, bottom = H - nameRoom - 14, avail = bottom - top;
-    let s = W * .355, A = Math.min(avail - 2.52 * s, W * .8);
-    if (A < 1.7 * s) { s = avail / 4.22; A = 1.7 * s; }
+    const K = 1.6;   /* the highlighted shoe is 1.6 times the others, never double */
+    const s = Math.min(W * .33, avail / (2.52 + K)), A = K * s;
     const r = .96 * s, outer = r + s / 2, spare = Math.max(0, avail - (2.52 * s + A));
     const yc = bottom - outer - spare / 2;   /* ring centre */
     len = A; rise = H + r - yc;
@@ -109,8 +109,10 @@ function render() {
     el.querySelector(".hit").tabIndex = on ? 0 : -1;
     const sd = ((i - idx + N + N / 2) % N) - N / 2;   /* signed distance from the highlighted shoe */
     el.style.setProperty("--rel", Math.max(-1, Math.min(1, sd)));
-    el.style.setProperty("--a", ringMQ.matches ? `${(i - step) * STEP}deg` : `${sd * SPREAD}deg`);   /* full ring: true tenths, and the angle never rewinds, so every shoe glides one place per turn */
+    el.style.setProperty("--a", ringMQ.matches ? `${i * STEP}deg` : `${sd * SPREAD}deg`);   /* full ring: every shoe keeps its own tenth of the circle, and the wheel itself turns (below) */
   });
+  /* full ring: the whole wheel turns as one piece, so all ten shoes travel together on every turn; the angle never rewinds */
+  wheel.style.rotate = ringMQ.matches ? `${-step * STEP}deg` : "";
   showName(SHOES[idx].name);
   if (typeof showCount === "function") showCount(idx);
 }
