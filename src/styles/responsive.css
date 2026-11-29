@@ -42,7 +42,7 @@
    right: "Read the story" in the top corner; the Wheel/Grid switch, icons only, under it
    no swipe hint; the 1/10 counter sits in the middle of the dial (see .stage.ring ~ .count below) */
 @media (max-width: 640px) {
-  .stage, .hint, .switch, .count, .story-link { --row1: calc(16px + env(safe-area-inset-top, 0px)); --row2: calc(54px + env(safe-area-inset-top, 0px)); }
+  .stage, .hint, .switch, .count, .story-link, .menu-btn { --row1: calc(16px + env(safe-area-inset-top, 0px)); --row2: calc(61px + env(safe-area-inset-top, 0px)); }   /* row 2 starts where the 46px menu box ends, less 1px so the dashed lines overlap */
   .switch { top: var(--row2); left: auto; right: var(--gr); margin: 0; flex-direction: column; font-size: 0; }   /* icons only, one column on the right (Wheel, Grid, then Light/Dark): the words stay in the page for screen readers but take no room */
   .switch button { padding: 12px; gap: 0; }
   .switch svg { width: 16px; height: 16px; }
@@ -157,4 +157,69 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   #modal .m-name { font-size: 30px; }
   #modal .m-text { gap: 12px; padding-top: 18px; }
   #modal .m-note { font-size: 16px; line-height: 1.5; }
+}
+/* phones: one 46px dashed menu box in the top right corner. Tapped, it veils the page (50%) and opens one column under it,
+   a label on the left of each icon box:
+                          [ × ]
+          Wheel view    [icon]
+           Grid view    [icon]
+      Read the story    [icon]
+   Black mode / White mode [icon]   (always the mode a tap switches to)
+   The labels come from ::after, so the words in the buttons stay for screen readers. Last in the file so it beats the rules above */
+.menu-btn, .menu-veil { display: none; }
+@media (max-width: 640px) {
+  .menu-btn {
+    all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center;
+    position: fixed; z-index: 31; top: var(--row1); right: var(--gr);
+    width: 46px; height: 46px; border: 1px dashed var(--ink-soft); background: var(--paper); color: var(--ink);
+    transition: opacity .5s, color .2s;
+  }
+  .menu-btn svg { width: 16px; height: 16px; }
+  .menu-btn .mb-close, .menu-btn[aria-expanded="true"] .mb-open { display: none; }
+  .menu-btn[aria-expanded="true"] .mb-close { display: inline; }
+  .menu-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .stage.is-loading ~ .menu-btn { opacity: 0; }
+  /* the veil: the whole page at 50%, under the menu; a tap on it closes the menu (main.js) */
+  .menu-veil {
+    display: block; position: fixed; inset: 0; z-index: 29;
+    background: color-mix(in srgb, var(--paper) 50%, transparent);
+    opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s;
+  }
+  body.menu-open .menu-veil { opacity: 1; visibility: visible; transition: opacity .25s; }
+  /* the four options: hidden until the menu is open */
+  .switch, .story-link, body.mode-grid .story-link { z-index: 30; transition: opacity .25s, visibility 0s .25s; }
+  body:not(.menu-open) .switch, body:not(.menu-open) .story-link { opacity: 0; visibility: hidden; }
+  body.menu-open .switch, body.menu-open .story-link { transition: opacity .25s; }
+  /* one column, 46px rows 10px apart, starting 12px under the menu box */
+  .switch, .story-link, body.mode-grid .story-link { --m0: calc(var(--row1) + 58px); right: var(--gr); left: auto; }
+  .switch:not(.theme) { top: var(--m0); }   /* Wheel, then Grid */
+  .story-link, body.mode-grid .story-link { top: calc(var(--m0) + 112px); }
+  .switch.theme { top: calc(var(--m0) + 168px); }
+  .switch { flex-direction: column; align-items: flex-end; gap: 10px; border: 0; background: none; }
+  .switch button, .switch button + button, .story-link, body.mode-grid .story-link {
+    display: flex; flex-direction: row-reverse; align-items: center; gap: 0;   /* icon box on the right, label on its left */
+    padding: 0; border: 0; background: none; width: auto; height: 46px; min-height: 46px;
+    text-decoration: none; color: var(--ink);
+  }
+  /* the icon box, same dashed style as the menu box */
+  .switch svg, .story-link .sl-book {
+    display: block; box-sizing: content-box; width: 16px; height: 16px; padding: 14px;
+    border: 1px dashed var(--ink-soft); background: var(--paper); color: var(--ink-soft);
+  }
+  .switch button[aria-pressed="true"] { background: none; }
+  .switch button[aria-pressed="true"] svg { background: var(--offwhite); color: var(--ink); }   /* the current layout, as on desktop */
+  .switch button:hover svg, .story-link:hover .sl-book { color: var(--ink); }
+  /* the labels */
+  .switch button::after, .story-link::after, body.mode-grid .story-link::after {
+    display: block; width: auto; height: auto; margin-right: 12px; background: var(--paper); padding: 3px 6px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); white-space: nowrap;
+  }
+  .switch button[data-mode="wheel"]::after { content: "Wheel view"; }
+  .switch button[data-mode="grid"]::after { content: "Grid view"; }
+  .story-link::after, body.mode-grid .story-link::after { content: "Read the story"; }
+  .switch button[data-theme="dark"]::after { content: "Black mode"; }
+  .switch button[data-theme="light"]::after { content: "White mode"; }
+  .story-link:hover::after, .story-link:focus-visible::after { width: auto; }   /* not the desktop dash */
+  .story-link .sl-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out, not shown */
+  .switch button:focus-visible, .story-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 }

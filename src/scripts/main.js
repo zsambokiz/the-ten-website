@@ -67,8 +67,10 @@ function showName(name) {
 const headLine2 = document.querySelector(".headline .l2");
 const tallScreen = matchMedia("(orientation: portrait)");   /* phones and tablets held upright: the shoe is centred under the heading */
 const layoutSwitch = document.querySelector(".switch:not(.theme)"), themeSwitch = document.querySelector(".switch.theme");
+const phoneMenu = matchMedia("(max-width: 640px)");   /* the same width as the menu box in responsive.css */
 function fit() {
-  themeSwitch.style.top = (layoutSwitch.getBoundingClientRect().bottom - 1) + "px";   /* the Light/Dark switch sits right under the Wheel/Grid switch, no gap (the two dashed lines overlap) */
+  /* the Light/Dark switch sits right under the Wheel/Grid switch, no gap (the two dashed lines overlap); on phones the CSS puts it in the menu's row */
+  themeSwitch.style.top = phoneMenu.matches ? "" : (layoutSwitch.getBoundingClientRect().bottom - 1) + "px";
   const H = stage.clientHeight, W = stage.clientWidth;
   const headBottom = headLine2.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   const gap = Math.max(40, Math.min(H, 900) * .07), nameRoom = 64;   /* breathing room under the heading; stops growing past a 900px-tall screen */
@@ -85,7 +87,7 @@ function fit() {
   if (ringMQ.matches) {
     /* s = length of a shoe on the ring, r = ring radius (shoes nearly touching), A = length of the highlighted shoe,
        which stands on the ring at 12 o'clock and reaches up towards the heading */
-    const linkBottom = document.querySelector(".story-link").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;   /* the dial starts under the header; the switch column on the right runs down beside the highlighted shoe */
+    const linkBottom = document.getElementById("menu-btn").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;   /* the dial starts under the header and the menu box; the boxes the menu opens lie over the dial */
     const top = Math.max(headBottom + 18, linkBottom + 8), bottom = H - nameRoom - 14, avail = bottom - top;   /* the name line stays at the bottom of the screen, under the dial */
     const K = 1.6;   /* the highlighted shoe is 1.6 times the others, never double */
     const s = Math.min(W * .33, avail / (2.52 + K)), A = K * s;
@@ -254,6 +256,16 @@ function openModal(i) {
   modal.showModal();
   requestAnimationFrame(() => modal.classList.add("is-open"));
 }
+/* phones: the menu box opens and closes the Wheel/Grid, story and Light/Dark boxes; a choice, a tap elsewhere or Escape closes it */
+const menuBtn = document.getElementById("menu-btn");
+function setMenu(open) { document.body.classList.toggle("menu-open", open); menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.setAttribute("aria-label", open ? "Close menu" : "Menu"); }
+menuBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(!document.body.classList.contains("menu-open")); });
+document.addEventListener("click", e => {
+  if (!document.body.classList.contains("menu-open")) return;
+  if (e.target.closest(".menu-btn")) return;
+  if (e.target.closest(".switch button, .story-link") || !e.target.closest(".switch, .story-link")) setMenu(false);
+}, true);   /* capture: the switch buttons stop their clicks from bubbling */
+window.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("menu-open")) { setMenu(false); menuBtn.focus(); } });
 /* story pop-up */
 const story = document.getElementById("story");
 /* the photo cards */
@@ -361,7 +373,7 @@ function dialMove(x, y) {
 }
 window.addEventListener("touchstart", e => {
   tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = 0; dial = null;
-  if (ringMQ.matches && mode === "wheel" && !loading && !modal.open && !story.open && e.touches.length === 1 && !e.target.closest(".switch, .story-link, .profile, .sound")) {
+  if (ringMQ.matches && mode === "wheel" && !loading && !modal.open && !story.open && e.touches.length === 1 && !e.target.closest(".switch, .story-link, .profile, .sound, .menu-btn")) {
     const c = wheel.getBoundingClientRect();
     dial = { cx: c.left, cy: c.top, ang: 0, on: false, dead: parseFloat(getComputedStyle(stage).getPropertyValue("--r")) * .25 || 24 };
   }

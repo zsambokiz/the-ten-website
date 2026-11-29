@@ -52,6 +52,7 @@
 @media (max-width: 640px) {   /* phones: the bottom line is too narrow for both, so the story link sits under the Wheel/Grid switch */
   .story-link { bottom: auto; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); margin-left: 0; }   /* centred, under the 1/10 counter */
 }
+.story-link .sl-book { display: none; }   /* phones only, see the end of responsive.css */
 .story-link::after { content: ""; width: 18px; height: 1px; background: currentColor; transition: width .3s cubic-bezier(.22,.8,.25,1); }
 .story-link:hover, .story-link:focus-visible { color: var(--ink); }
 .story-link:hover::after, .story-link:focus-visible::after { width: 30px; }
