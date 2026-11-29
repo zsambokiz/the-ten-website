@@ -96,7 +96,7 @@
 /* phones and tablets (portrait): shoe pop-up = text first in a compact scrolling band, the image second with most of the height;
    story pop-up = one scrolling page, photo slider first, then the whole text */
 @media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
-  dialog.modal { width: calc(100vw - 32px); height: calc(100vh - 32px); }
+  dialog.modal { width: calc(100vw - 32px); height: calc(100vh - 32px); height: calc(100svh - 32px); }
   .m-inner, .story .m-inner { grid-template-columns: 1fr; grid-template-rows: minmax(0, 30%) minmax(0, 1fr); }
   .m-text { grid-row: 1; justify-content: flex-start; gap: 10px; overflow-y: auto; padding: 22px 32px 20px; }
   .m-visual { grid-row: 2; border-right: 0; border-bottom: 0; border-top: 1px solid var(--ink); padding: 52px 32px 24px; }
@@ -107,15 +107,17 @@
   .story .m-text { padding-top: 22px; padding-bottom: 24px; }
   .story .m-num { margin-top: 0; }
   .price { left: auto; right: 32px; margin-left: 0; top: 14px; zoom: .72; }   /* hangs from the divider above the photo, top right */
-  .story .m-visual { padding: 52px 32px 20px; gap: 12px; }
-  .story .cards { width: auto; height: calc(100% - 22px); max-width: 100%; }
+  .story .m-visual { padding: 52px 32px 20px; gap: 12px; container-type: size; grid-template-columns: minmax(0, 1fr); }
+  /* the photo stack is as wide as the frame allows (less a little room for the tilted cards behind) or as tall as the space above the arrows and caption allows,
+     whichever is smaller, so the whole photo always shows */
+  .story .cards { width: min(100cqw - 20px, (100cqh - 120px) * 4 / 3); height: auto; max-width: 100%; }
   .story .m-inner { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
   .story .m-visual { height: min(64vh, 680px); border-top: 0; border-bottom: 1px solid var(--ink); }
   .story .m-text { overflow: visible; min-height: 0; }
   .story .m-close { position: fixed; top: 32px; right: 32px; }   /* stays in the corner while the page scrolls */
 }
 @media (max-width: 640px) {   /* phones: tighter frame and gutters */
-  dialog.modal { width: calc(100vw - 24px); height: calc(100vh - 24px); }
+  dialog.modal { width: calc(100vw - 24px); height: calc(100vh - 24px); height: calc(100svh - 24px); }
   .m-text, .story .m-text { padding: 18px 16px 16px; }
   .m-visual, .story .m-visual { padding: 48px 16px 16px; }
   .m-name, .story .m-name { font-size: clamp(26px, 8vw, 36px); padding-right: 96px; }

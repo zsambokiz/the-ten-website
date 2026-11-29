@@ -38,39 +38,41 @@
 }
 
 /* ---------- phones: one header for both wheel and grid ----------
-   row 1: Wheel/Grid switch (left), "Read the story" (right)
-   row 2: portrait + heading (left), counter and swipe hint (right; wheel only) */
+   left: portrait + heading
+   right: "Read the story" in the top corner; the Wheel/Grid switch, icons only, under it
+   no swipe hint; the 1/10 counter sits in the middle of the dial (see .stage.ring ~ .count below) */
 @media (max-width: 640px) {
-  .stage, .hint, .switch, .count, .story-link { --row1: calc(16px + env(safe-area-inset-top, 0px)); --row2: calc(68px + env(safe-area-inset-top, 0px)); }
-  .switch { top: var(--row1); flex-direction: row; font-size: 13px; }
-  .switch button { padding: 8px 10px; }
+  .stage, .hint, .switch, .count, .story-link { --row1: calc(16px + env(safe-area-inset-top, 0px)); --row2: calc(54px + env(safe-area-inset-top, 0px)); }
+  .switch { top: var(--row2); left: auto; right: var(--gr); margin: 0; flex-direction: row; font-size: 0; }   /* icons only: the words stay in the page for screen readers but take no room */
+  .switch button { padding: 12px; gap: 0; }
+  .switch svg { width: 16px; height: 16px; }
   .switch button + button { border-top: 0; border-left: 1px dashed var(--ink-soft); }
   .story-link, body.mode-grid .story-link {
     top: var(--row1); bottom: auto; left: auto; right: var(--gr); transform: none; margin: 0;
     min-height: 34px; font-size: 12px; color: var(--ink);
     text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 5px; text-decoration-color: var(--ink-soft);
   }
-  .profile, body.mode-grid .profile { top: var(--row2); left: var(--gl); right: auto; transform: none; }
+  .profile, body.mode-grid .profile { top: var(--row1); left: var(--gl); right: auto; transform: none; }
   .avatar, body.mode-grid .avatar { width: 44px; height: 44px; }
   .pop, body.mode-grid .pop { left: 0; right: auto; transform-origin: 0 0; transform: translateX(0) translateY(-8px) scale(.9); }
   .profile:hover .pop, .profile:focus-within .pop,
   body.mode-grid .profile:hover .pop, body.mode-grid .profile:focus-within .pop { transform: translateX(0) translateY(0) rotate(-3deg) scale(1); }
   .headline, body.mode-grid .headline {
-    top: calc(var(--row2) + 3px); left: calc(var(--gl) + 56px); right: var(--gr);
+    top: calc(var(--row1) + 3px); left: calc(var(--gl) + 56px); right: calc(var(--gr) + 140px);   /* clear of the story link */
     text-align: left; padding-left: 0; padding-right: 0;
   }
   .headline .l1, body.mode-grid .headline .l1 { font-size: 13px; }
   .headline .l2, body.mode-grid .headline .l2 { font-size: 30px; }
-  .count { top: var(--row2); left: auto; right: var(--gr); transform: none; min-height: 24px; font-size: 16px; }
-  .hint { top: calc(var(--row2) + 27px); right: var(--gr); min-height: 0; max-width: none; font-size: 10px; }
-  .hint .h-turn span { display: none; }
-  .hint .h-turn::after { content: "Swipe to turn"; }
+  .count { top: calc(var(--row2) + 48px); left: auto; right: var(--gr); transform: none; min-height: 24px; font-size: 16px; }   /* phone on its side: top right, under the story link */
+  .hint { display: none; }   /* no "swipe to turn" line: the dial explains itself */
   body.mode-grid .grid-view, body:not(.mode-grid) .grid-view { --gt: calc(128px + env(safe-area-inset-top, 0px)); }
 }
 @media (max-width: 640px) and (max-height: 700px) { .g-name { font-size: 13px; padding: 6px 12px; } .g-name .g-num { font-size: 12px; } }   /* short phones: the upright name must stay clear of the header */
 @media (max-width: 640px) and (max-height: 600px) { .g-name { font-size: 11px; } .g-name .g-num { font-size: 10px; } }
 /* phones held upright: all ten shoes on a full ring; the highlighted one is pulled out, bigger, at the top */
 .stage.ring .slot { opacity: 1; visibility: visible; }
+.stage.ring ~ .count { top: var(--ring-cy, 50%); left: 50%; right: auto; transform: translate(-50%, -50%); min-height: 0; font-size: 13px; pointer-events: none; }
+.stage.ring ~ .count .c-now { color: var(--ink-soft); }   /* the 1/10 counter, in the middle of the dial (fit() measures the centre) */
 .stage.ring .wheel { transition: rotate .7s cubic-bezier(.22,.8,.25,1); }   /* the ring turns as one piece: all ten shoes move together */
 @media (prefers-reduced-motion: reduce) { .stage.ring .wheel { transition: none; } }
 .stage.ring.is-dialing .wheel { transition: none; }   /* a finger is turning the dial: the ring follows it directly */
@@ -78,12 +80,33 @@
 .stage.ring .slot.is-active .shoe.drawn,
 .stage.ring .slot.is-active .hit:hover .shoe.drawn,
 .stage.ring .slot.is-active .hit:focus-visible .shoe.drawn { transform: translateY(calc(var(--ring-lift, 0px) * -1)); }
+/* "Tap" for a closer look: a small note with a curly dashed arrow, to the left of the highlighted shoe; the arrow tip stops just short of the sole, level with the middle of the shoe (fit() measures where that is) */
+.tip {
+  display: none; position: absolute; right: calc(50% + var(--tip-gap, 30px)); top: calc(var(--tip-y, 30%) - 59px);   /* 59px = the two lines of text plus the arrow down to its tip */
+  flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; text-align: left;
+  font-family: var(--mono); font-size: 10px; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+  transition: opacity .4s;
+}
+.tip span { margin-right: 26px; }
+.tip svg { width: 52px; height: auto; overflow: visible; transform: scaleX(-1); }   /* the arrow reaches right, to the shoe */
+.stage.ring .tip { display: flex; }
+.stage.is-loading .tip, .stage.is-dialing .tip, body.mode-grid .tip { opacity: 0; }   /* gone while the dial is being turned: the shoe it points at is on the move */
+/* grid view on phones: the same note, to the right of the highlighted shoe, its arrow pointing left at the shoe */
+.g-tip { display: none; }
+@media (max-width: 640px) {
+  .g-tip {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none;
+    position: absolute; z-index: 0; top: -4%; right: calc(var(--cw) * -.5);   /* its right edge on the grid's right edge */
+    font-family: var(--mono); font-size: 10px; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); text-align: right; white-space: nowrap;
+  }
+  .g-tip svg { width: 52px; height: auto; overflow: visible; margin-left: -18px; }   /* starts under the text and reaches left, to the shoe */
+  .g-top img { z-index: 1; }   /* the shoe stays in front of the note */
+}
 /* the intro ring lands exactly on this ring: same small shoes, and the first one pulled out like the highlighted shoe */
 .stage.ring .ld-ring.settle img:not(:first-child) { --k: var(--ring-k, .48); }
 .stage.ring .ld-ring.settle img:first-child { --ld-lift: var(--ring-lift, 0px); }
 @media (max-width: 359px) {
-  .headline .l1, body.mode-grid .headline .l1 { font-size: 12px; }
-  .headline .l2, body.mode-grid .headline .l2 { font-size: 26px; }
-  .switch { font-size: 11px; }
+  .headline .l1, body.mode-grid .headline .l1 { font-size: 11px; }
+  .headline .l2, body.mode-grid .headline .l2 { font-size: 22px; }   /* small enough to leave a gap before "Read the story" beside it */
   .story-link, body.mode-grid .story-link { font-size: 10px; }
 }

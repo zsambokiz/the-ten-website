@@ -1,6 +1,6 @@
 /* ---------- modal ---------- */
 dialog.modal {
-  width: min(calc(100vw - 48px), 1300px); height: calc(100vh - 48px);   /* never wider than 1300px */
+  width: min(calc(100vw - 48px), 1300px); height: calc(100vh - 48px); height: calc(100svh - 48px);   /* never wider than 1300px; svh = the screen with the phone browser's bars showing, so the pop-up never hides behind them */
   max-width: none; max-height: none;
   margin: auto; padding: 0;
   border: 1px solid var(--ink); background: var(--paper); color: var(--ink);
@@ -65,7 +65,7 @@ dialog.modal::backdrop { background: rgba(255,255,255,.82); backdrop-filter: blu
 }
 .m-close:hover, .m-close:focus-visible { background: var(--ink); color: var(--paper); }
 @media (max-width: 800px) {
-  dialog.modal { width: calc(100vw - 24px); height: calc(100vh - 24px); }
+  dialog.modal { width: calc(100vw - 24px); height: calc(100vh - 24px); height: calc(100svh - 24px); }
   .m-inner { grid-template-columns: 1fr; grid-template-rows: 45% 1fr; }
   .m-visual { border-right: 0; border-bottom: 1px solid var(--ink); }
   .m-text { justify-content: flex-start; padding-top: 24px; }

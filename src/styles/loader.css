@@ -1,7 +1,8 @@
 /* ---------- loading animation ----------
    nike → × → off-white → the ring of ten spins (0°, 44°, 180°, 235°) → grows →
    drops into place as the wheel while the heading appears */
-.loader { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.loader { position: absolute; inset: 0; z-index: 20; pointer-events: auto; overflow: hidden; }   /* it takes every tap and click itself, so nothing underneath can be pressed while the intro plays */
+.stage.is-loading { z-index: 50; }   /* the intro sits above everything else on the page, the Wheel/Grid switch and the story link included */
 .loader.is-done { display: none; }
 .ld-word {
   position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);

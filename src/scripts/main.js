@@ -78,7 +78,8 @@ function fit() {
   if (ringMQ.matches) {
     /* s = length of a shoe on the ring, r = ring radius (shoes nearly touching), A = length of the highlighted shoe,
        which stands on the ring at 12 o'clock and reaches up towards the heading */
-    const top = headBottom + 18, bottom = H - nameRoom - 14, avail = bottom - top;
+    const linkBottom = Math.max(0, ...[...document.querySelectorAll(".story-link, .switch")].map(el => el.getBoundingClientRect().bottom)) - stage.getBoundingClientRect().top;   /* the lowest thing in the phone header (the story link and the switch share the top right corner) */
+    const top = Math.max(headBottom + 18, linkBottom + 8), bottom = H - nameRoom - 14, avail = bottom - top;   /* the name line stays at the bottom of the screen, under the dial */
     const K = 1.6;   /* the highlighted shoe is 1.6 times the others, never double */
     const s = Math.min(W * .33, avail / (2.52 + K)), A = K * s;
     const r = .96 * s, outer = r + s / 2, spare = Math.max(0, avail - (2.52 * s + A));
@@ -87,6 +88,9 @@ function fit() {
     stage.style.setProperty("--r", r + "px");
     stage.style.setProperty("--ring-k", s / A);
     stage.style.setProperty("--ring-lift", (.1 * s + A / 2) + "px");
+    stage.style.setProperty("--tip-y", (yc - r - .1 * s - A / 2) + "px");   /* the "Tap to open the details" arrow points at the middle of the highlighted shoe... */
+    stage.style.setProperty("--tip-gap", (.1 * A + 22) + "px");   /* ...and stops a little left of its sole */
+    document.body.style.setProperty("--ring-cy", yc + "px");   /* where the 1/10 counter goes: the middle of the dial */
   }
   stage.style.setProperty("--shoe-len", len + "px");
   stage.style.setProperty("--rise", rise + "px");
@@ -361,7 +365,7 @@ function renderGrid() {
   }
   /* the grid shows the original StockX cutouts (their own shadow); the wheel uses Zoltan's edited ones */
   const gridSrc = sh => sh.src.replace("images/shoes/", "images/shoes-orig/");
-  gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta">"View the details" →</span>`;
+  gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta">"View the details" →</span><span class="g-tip" aria-hidden="true">"Tap" for a<br>closer look<svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="3 3" d="M49 1C48 17 33 25 27 16C23 9 33 5 35 14C37 25 20 31 5 27" /><path d="M11 21L4 27L12 31" /></svg></span>`;   /* g-tip: the phone hint, to the right of the shoe (see responsive.css) */
   gTop.setAttribute("aria-label", `View the shoe: ${top.name}`);
   gCells.innerHTML = "";
   gridOrder.forEach(i => {                           /* the other nine, each in its own fixed place */
@@ -395,6 +399,12 @@ document.querySelectorAll(".switch button").forEach(b =>
 
 /* ---------- loading animation (timeline from the canvas, left to right) ---------- */
 let loading = true;
+/* during the intro a tap, click or key only skips it: it never also presses what is underneath.
+   The click that belongs to the skipping tap can arrive a moment after the intro has gone, so clicks stay blocked for a short while longer */
+let introEndedAt = 0;
+window.addEventListener("click", e => {
+  if (loading || performance.now() - introEndedAt < 450) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 (function loader() {
   const box = document.getElementById("loader");
   const word = box.querySelector(".ld-word span");
@@ -403,7 +413,7 @@ let loading = true;
   let anims = [], timers = [], finished = false;
 
   function finish() {
-    if (finished) return; finished = true;
+    if (finished) return; finished = true; introEndedAt = performance.now();
     anims.forEach(a => a.cancel()); timers.forEach(clearTimeout);
     box.classList.add("is-done");
     stage.classList.remove("is-loading");

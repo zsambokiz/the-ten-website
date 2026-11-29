@@ -16,7 +16,7 @@
   content: ""; position: absolute;
   width: calc(var(--r) * 2); height: calc(var(--r) * 2);
   left: calc(var(--r) * -1); top: calc(var(--r) * -1);
-  border: 1px dashed var(--rule); border-radius: 50%;
+  border: 1px dashed #c2c2c2; border-radius: 50%;   /* a step darker than --rule, so the circle reads behind the shoes */
 }
 .slot {
   position: absolute;
