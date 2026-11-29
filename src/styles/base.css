@@ -14,7 +14,7 @@
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --gl: max(16px, env(safe-area-inset-left, 0px));
   --gr: max(16px, env(safe-area-inset-right, 0px));
-  color-scheme: light;
+  color-scheme: only light;   /* "only": browsers may not force-darken the page (Chrome's auto dark mode turned the white pop-up dark and the multiplied photos muddy) */
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }

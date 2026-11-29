@@ -9,6 +9,9 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="only light" />   <!-- the site is designed light only: stops automatic dark modes repainting it -->
+    <meta name="darkreader-lock" />   <!-- same for the Dark Reader extension -->
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
