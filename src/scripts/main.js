@@ -184,13 +184,35 @@ function render() {
   if (typeof showCount === "function") showCount(idx);
 }
 function turn(dir) { if (modal.open || story.open || loading) return; step += dir; render(); }
-/* turn the shortest way round until shoe i is highlighted; one tick for every shoe that passes the top */
+/* phones: a tapped shoe turns the shortest way round to the top (right side anticlockwise, left side clockwise).
+   A tap turns slower than a finger on the dial: a calm glide, a little longer for every shoe it travels,
+   with one tick each time a shoe passes the top (read off the wheel's real angle while it moves) */
+let turnRun = 0;
 function turnTo(i) {
   if (modal.open || story.open || loading) return;
   const idx = ((step % N) + N) % N, d = ((i - idx + N + N / 2) % N) - N / 2;
   if (!d) return;
-  step += d; render();   /* render() ticks once */
-  for (let k = 1; k < Math.abs(d); k++) setTimeout(tick, k * 70);
+  const run = ++turnRun, dur = .7 + .25 * Math.abs(d);   /* 0.95s for one shoe, up to 1.95s for half the ring */
+  wheel.style.transitionDuration = dur + "s";
+  wheel.style.transitionTimingFunction = "cubic-bezier(.45,.05,.2,1)";   /* eases in and out, so the turn is easy to follow */
+  const from = -step * STEP;
+  lastIdx = i;   /* the ticks come from the loop below, not from render() */
+  step += d; render();
+  /* the big size follows the glide, not the tap: the old shoe stays big until it has left the top,
+     and the tapped shoe grows during the last stretch, so it is full size as it arrives */
+  const show = k => slots.forEach((el, j) => el.classList.toggle("is-active", j === k));
+  show(idx);
+  let ticked = 0;
+  const t0 = performance.now(), total = Math.abs(d) * STEP;
+  (function follow() {
+    if (run !== turnRun) { render(); return; }
+    const ang = parseFloat(getComputedStyle(wheel).rotate) || 0, gone = Math.abs(ang - from);
+    const passed = Math.min(Math.abs(d), Math.round(gone / STEP));
+    while (ticked < passed) { ticked++; tick(); }
+    show(gone < STEP * .4 ? idx : total - gone < STEP * .9 ? i : -1);
+    if (performance.now() - t0 < dur * 1000 + 60) requestAnimationFrame(follow);
+    else { while (ticked < Math.abs(d)) { ticked++; tick(); } wheel.style.transitionDuration = wheel.style.transitionTimingFunction = ""; render(); }
+  })();
 }
 /* counter at the top centre: 1/10, 2/10 ... follows the wheel (display only, not clickable) */
 const count = document.createElement("div");
@@ -324,6 +346,7 @@ const angleAt = (x, y) => Math.atan2(y - dial.cy, x - dial.cx) * 180 / Math.PI;
 function dialMove(x, y) {
   if (!dial.on) {
     if (Math.hypot(x - tx, y - ty) < 8) return;
+    turnRun++; wheel.style.transitionDuration = wheel.style.transitionTimingFunction = "";   /* a finger on the dial takes over from a tap-turn still gliding */
     dial.on = true; dial.ang = angleAt(x, y); dialRot = -step * STEP;
     stage.classList.add("is-dialing");
     return;
