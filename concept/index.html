@@ -1,4 +1,5 @@
 <title>Nike x Off-White "The Ten"</title>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -653,6 +654,12 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
   transition: transform 3.4s cubic-bezier(.5,0,.2,1);
   filter: drop-shadow(14px 10px 10px rgba(0, 0, 0, .20));   /* same toe-end shadow as on the live wheel */
 }
+/* touch screens: a quiet line saying how to skip the intro */
+.ld-skip {
+  position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: none; text-align: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+}
+@media (pointer: coarse) { .ld-skip { display: block; } }
 /* while loading, the hero waits underneath */
 .stage.is-loading:not(.show-head) .headline, .stage.is-loading:not(.show-head) .profile,
 .stage.is-loading .wheel, .stage.is-loading .now { opacity: 0; }
@@ -756,14 +763,15 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
       <div class="ld-fact"><span></span></div>
     </div>
     <div class="ld-ring"></div>
+    <div class="ld-skip">Tap to skip</div>
   </div>
 
   <div class="profile">
     <button class="avatar" type="button" aria-label="Show portrait of Virgil Abloh">
-      <img src="images/virgil-face.jpg" alt="">
+      <img src="../public/images/virgil-face.jpg" alt="">
     </button>
     <figure class="pop" aria-hidden="true">
-      <img src="images/virgil.jpg" alt="Virgil Abloh at Paris Fashion Week, Autumn/Winter 2019">
+      <img src="../public/images/virgil.jpg" alt="Virgil Abloh at Paris Fashion Week, Autumn/Winter 2019">
       <figcaption><span>"Virgil Abloh"</span><span>Founder of Off-White</span><span>Paris, 2019 · Photo: Myles Kalus Anak Jihem · CC BY-SA 4.0</span></figcaption>
     </figure>
   </div>
@@ -992,19 +1000,19 @@ const toeOf = s => TOE[(s.src || "").split("/").pop().replace(".webp", "")] || 0
 const NUM = { aj1: 1, presto: 2, am90: 3, af1: 4, vapor: 5, hyper: 6, zoom: 7, chuck: 8, blazer: 9, am97: 10 };
 const numOf = sh => NUM[(sh.src || "").split("/").pop().split(".")[0]] || 0;
 const SHOES = [
-  { name: "Air Jordan 1",    group: "Revealing", src: "images/shoes/aj1.webp", price: 190,
+  { name: "Air Jordan 1",    group: "Revealing", src: "../public/images/shoes/aj1.webp", price: 190,
     note: "The first Air Jordan of The Ten. Intentional zip tie, exposed foam, sans-serif text in quotation marks and a deconstructed floating Swoosh." },
-  { name: "Blazer Mid",      group: "Revealing", src: "images/shoes/blazer.webp", price: 130,
+  { name: "Blazer Mid",      group: "Revealing", src: "../public/images/shoes/blazer.webp", price: 130,
     note: "First taken apart in The Ten in 2017. It came back the following year as the \"All Hallows Eve\" pair with an oversized orange Swoosh." },
-  { name: "Air Force 1 Low", group: "Ghosting",  src: "images/shoes/af1.webp", price: 170 },
-  { name: "Air Max 97",      group: "Ghosting",  src: "images/shoes/am97.webp", price: 160 },
-  { name: "Zoom Fly SP",     group: "Ghosting",  src: "images/shoes/zoom.webp", price: 170 },
-  { name: "Chuck Taylor",    group: "Ghosting",  src: "images/shoes/chuck.webp", price: 130 },
-  { name: "Air Max 90",      group: "Revealing", src: "images/shoes/am90.webp", price: 160 },
-  { name: "React Hyperdunk", group: "Ghosting",  src: "images/shoes/hyper.webp", price: 200 },
-  { name: "Air Presto",      group: "Revealing", src: "images/shoes/presto.webp", price: 160,
+  { name: "Air Force 1 Low", group: "Ghosting",  src: "../public/images/shoes/af1.webp", price: 170 },
+  { name: "Air Max 97",      group: "Ghosting",  src: "../public/images/shoes/am97.webp", price: 160 },
+  { name: "Zoom Fly SP",     group: "Ghosting",  src: "../public/images/shoes/zoom.webp", price: 170 },
+  { name: "Chuck Taylor",    group: "Ghosting",  src: "../public/images/shoes/chuck.webp", price: 130 },
+  { name: "Air Max 90",      group: "Revealing", src: "../public/images/shoes/am90.webp", price: 160 },
+  { name: "React Hyperdunk", group: "Ghosting",  src: "../public/images/shoes/hyper.webp", price: 200 },
+  { name: "Air Presto",      group: "Revealing", src: "../public/images/shoes/presto.webp", price: 160,
     note: "Heel strap, aged caging, a tonal stitched-on Swoosh, a red zip tie, and \"AIR\" and \"SHOELACES\" printed on the shoe." },
-  { name: "Air VaporMax",    group: "Revealing", src: "images/shoes/vapor.webp", price: 250 }
+  { name: "Air VaporMax",    group: "Revealing", src: "../public/images/shoes/vapor.webp", price: 250 }
 ];
 const N = SHOES.length, STEP = 360 / N;
 /* the three shoes on show sit wider apart on the orbit than a tenth of it, so the side ones reach toward the screen edges */
@@ -1137,7 +1145,7 @@ function openModal(i) {
   const setMain = src => { mImg.innerHTML = `<img src="${src}" alt="${s.name}">`; };
   /* gallery: the three Farfetch views (side, angled, sole); the wheel cutout is not used here */
   const key = s.src ? s.src.split("/").pop().split(".")[0] : "";
-  const views = s.src ? [1, 2, 3].map(n => `images/detail/${key}-${n}.jpg`) : [];
+  const views = s.src ? [1, 2, 3].map(n => `../public/images/detail/${key}-${n}.jpg`) : [];
   if (views.length) setMain(views[0]);
   else mImg.innerHTML = `<div class="drawing">${sneakerSVG({ ...SPECS[s.name], group: s.group })}</div>`;
   const th = document.getElementById("m-thumbs");
@@ -1162,10 +1170,10 @@ function openModal(i) {
 const story = document.getElementById("story");
 /* the photo cards */
 const STORY_CARDS = [
-  { src: "images/story/virgil-columbia-blazer.jpg", alt: "Virgil Abloh with an Off-White Nike Blazer on the table in front of him, Columbia GSAPP, 2017", cap: "With an Off-White Blazer · Columbia GSAPP, New York, Feb 2017 · Photo: GSAPPstudent · CC BY-SA 4.0" },
-  { src: "images/story/virgil-columbia-talk.jpg", alt: "Virgil Abloh lecturing at Columbia GSAPP, 2017", cap: "Lecturing on design · Columbia GSAPP, New York, Feb 2017 · Photo: GSAPPstudent · CC BY-SA 4.0" },
-  { src: "images/story/virgil-paris.jpg", alt: "Virgil Abloh at Paris Fashion Week, 2019", cap: "Paris Fashion Week, March 2019 · Photo: Myles Kalus Anak Jihem · CC BY-SA 4.0" },
-  { src: "images/story/maybach.jpg", alt: "The Mercedes-Maybach S-Class designed by Virgil Abloh", cap: "Mercedes-Maybach S-Class by Virgil Abloh, finished after his death · Photo: Tokumeigakarinoaoshima · CC BY-SA 4.0" }
+  { src: "../public/images/story/virgil-columbia-blazer.jpg", alt: "Virgil Abloh with an Off-White Nike Blazer on the table in front of him, Columbia GSAPP, 2017", cap: "With an Off-White Blazer · Columbia GSAPP, New York, Feb 2017 · Photo: GSAPPstudent · CC BY-SA 4.0" },
+  { src: "../public/images/story/virgil-columbia-talk.jpg", alt: "Virgil Abloh lecturing at Columbia GSAPP, 2017", cap: "Lecturing on design · Columbia GSAPP, New York, Feb 2017 · Photo: GSAPPstudent · CC BY-SA 4.0" },
+  { src: "../public/images/story/virgil-paris.jpg", alt: "Virgil Abloh at Paris Fashion Week, 2019", cap: "Paris Fashion Week, March 2019 · Photo: Myles Kalus Anak Jihem · CC BY-SA 4.0" },
+  { src: "../public/images/story/maybach.jpg", alt: "The Mercedes-Maybach S-Class designed by Virgil Abloh", cap: "Mercedes-Maybach S-Class by Virgil Abloh, finished after his death · Photo: Tokumeigakarinoaoshima · CC BY-SA 4.0" }
 ];
 const cardsBox = document.getElementById("s-cards"), capEl = document.getElementById("s-cap"), dotsEl = document.getElementById("s-dots");
 let cardAt = 0;
@@ -1245,18 +1253,21 @@ function feed(delta) {
 }
 window.addEventListener("wheel", e => { if (mode === "grid" || modal.open || story.open) return; e.preventDefault(); feed(e.deltaY || e.deltaX); }, { passive: false });   /* while a pop-up is open the wheel leaves scrolling (touchpad too) to the pop-up */
 
-/* touch: swipe up/down or left/right */
-let tx = null, ty = null;
-window.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+/* touch: swipe left/right or up/down. The turn follows the distance the finger has travelled, not the time it stays down:
+   one shoe once the swipe passes 28px, one more for every further 140px; dragging back turns it back */
+const SWIPE_START = 28, SWIPE_STEP = 140;
+let tx = null, ty = null, swiped = 0;
+window.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = 0; }, { passive: true });
 window.addEventListener("touchmove", e => {
   if (ty === null || modal.open || story.open || mode === "grid") return;
-  e.preventDefault();
-  const x = e.touches[0].clientX, y = e.touches[0].clientY;
-  const dx = tx - x, dy = ty - y;
-  feed((Math.abs(dx) > Math.abs(dy) ? dx : dy) * 1.5);
-  tx = x; ty = y;
+  if (e.cancelable) e.preventDefault();
+  const dx = tx - e.touches[0].clientX, dy = ty - e.touches[0].clientY;
+  const d = Math.abs(dx) > Math.abs(dy) ? dx : dy, far = Math.abs(d);
+  const want = far < SWIPE_START ? 0 : Math.sign(d) * (1 + Math.floor((far - SWIPE_START) / SWIPE_STEP));
+  while (swiped !== want) { const dir = Math.sign(want - swiped); turn(dir); swiped += dir; }
 }, { passive: false });
-window.addEventListener("touchend", () => { tx = ty = null; acc = 0; });
+const endTouch = () => { tx = ty = null; };
+window.addEventListener("touchend", endTouch); window.addEventListener("touchcancel", endTouch);
 
 /* mouse: grab the wheel and drag left or right (drag left = next shoe) */
 let dragX = null, dragged = false;
@@ -1310,7 +1321,7 @@ function renderGrid() {
     gridOrder[pos] = prev;
   }
   /* the grid shows the original StockX cutouts (their own shadow); the wheel uses Zoltan's edited ones */
-  const gridSrc = sh => sh.src.replace("images/shoes/", "images/shoes-orig/");
+  const gridSrc = sh => sh.src.replace("../public/images/shoes/", "../public/images/shoes-orig/");
   gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta">"View the details" →</span>`;
   gTop.setAttribute("aria-label", `View the shoe: ${top.name}`);
   gCells.innerHTML = "";
@@ -1437,9 +1448,18 @@ let loading = true;
     }).catch(() => {});
   }, t0 - 100));   /* ring fades in just as off-white has gone, no overlap */
 
-  /* a click, key or scroll skips straight to the hero */
-  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev =>
+  /* a click, key or scroll skips straight to the hero; on a touch screen only a tap does, so the start of a swipe can't end the intro by accident */
+  window.addEventListener("pointerdown", e => { if (loading && e.pointerType === "mouse") finish(); }, { passive: true });
+  ["keydown", "wheel"].forEach(ev =>
     window.addEventListener(ev, () => { if (loading) finish(); }, { once: true, passive: true }));
+  let tap = null;
+  window.addEventListener("touchstart", e => { tap = loading ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  window.addEventListener("touchend", e => {
+    if (!loading || !tap) return;
+    const t = e.changedTouches[0], moved = Math.hypot(t.clientX - tap[0], t.clientY - tap[1]);
+    tap = null;
+    if (moved < 10) { if (e.cancelable) e.preventDefault(); finish(); }   /* no click follows, so the tap can't also open the shoe underneath */
+  }, { passive: false });
 })();
 </script>
 <script>

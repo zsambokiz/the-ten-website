@@ -1,0 +1,17 @@
+---
+// Navigation hint and the Wheel/Grid switch. They must follow the stage in the page (the styles use sibling selectors).
+---
+<div class="hint" aria-hidden="true">
+  <span class="h-turn"><span>Scroll or drag</span><span>to turn</span></span>
+  <span class="h-keys">or press</span>
+  <span class="h-keys"><kbd aria-label="left arrow key">&larr;</kbd><kbd aria-label="right arrow key">&rarr;</kbd> <kbd aria-label="up arrow key">&uarr;</kbd><kbd aria-label="down arrow key">&darr;</kbd></span>
+  <span class="h-keys">on your keyboard</span>
+</div>
+<div class="switch" role="group" aria-label="Layout">
+  <button type="button" data-mode="wheel" aria-pressed="true">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-dasharray="2 1.5"/></svg>Wheel
+  </button>
+  <button type="button" data-mode="grid" aria-pressed="false">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h10v10H1zM4.3 1v10M7.7 1v10M1 4.3h10M1 7.7h10" fill="none" stroke="currentColor" stroke-dasharray="1.5 1"/></svg>Grid
+  </button>
+</div>

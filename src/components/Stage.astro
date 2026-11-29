@@ -1,0 +1,40 @@
+---
+// The sticky full-screen stage: intro loader, portrait, heading, and the empty wheel and grid that the scripts fill.
+---
+<section class="stage is-loading" id="stage" tabindex="0" aria-labelledby="title">
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="ld-word">
+      <div class="ld-line"><span>nike</span> <span class="x">×</span> <span>off-white</span></div>
+      <div class="ld-big"><span>"The&nbsp;Ten"</span></div>
+      <div class="ld-fact"><span></span></div>
+    </div>
+    <div class="ld-ring"></div>
+    <div class="ld-skip">Tap to skip</div>
+  </div>
+
+  <div class="profile">
+    <button class="avatar" type="button" aria-label="Show portrait of Virgil Abloh">
+      <img src="images/virgil-face.jpg" alt="">
+    </button>
+    <figure class="pop" aria-hidden="true">
+      <img src="images/virgil.jpg" alt="Virgil Abloh at Paris Fashion Week, Autumn/Winter 2019">
+      <figcaption><span>"Virgil Abloh"</span><span>Founder of Off-White</span><span>Paris, 2019 · Photo: Myles Kalus Anak Jihem · CC BY-SA 4.0</span></figcaption>
+    </figure>
+  </div>
+
+  <h1 class="headline" id="title">
+    <span class="l1">nike <span class="x">×</span> off-white</span>
+    <span class="l2"><span class="q">"</span>The&nbsp;Ten<span class="q">"</span></span>
+  </h1>
+
+
+  <div class="wheel" id="wheel"></div>
+
+  <div class="grid-view" id="grid-view">
+    <div class="g-wrap">
+      <button class="g-top" id="g-top" type="button"></button>
+      <div class="g-cells" id="g-cells"></div>
+    </div>
+  </div>
+
+</section>

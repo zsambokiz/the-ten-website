@@ -1,0 +1,164 @@
+/* ---------- interaction hint (left) and layout switch (right) ---------- */
+.hint, .switch {
+  position: fixed; z-index: 30; bottom: calc(var(--bar, 40px) + env(safe-area-inset-bottom, 0px)); transform: translateY(50%);   /* same centre line as the name */
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+}
+.hint {
+  left: var(--gl); margin-left: 8px; color: var(--ink-soft);
+  display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+}
+.hint span { display: flex; align-items: center; gap: 8px; }
+.hint kbd {
+  /* flat keycaps, same dashed language as the layout switch: no gradient, no lip, no shadow */
+  font: inherit; font-size: 11px; min-width: 22px; height: 20px; padding: 0 5px; box-sizing: border-box;
+  display: inline-grid; place-items: center; color: var(--ink-soft);
+  background: var(--paper); border: 1px dashed var(--ink-soft); border-radius: 3px;
+}
+.hint kbd + kbd { margin-left: 2px; }
+.switch { right: var(--gr); margin-right: 8px; display: flex; border: 1px dashed var(--ink-soft); background: var(--paper); }   /* quiet: dashed, gray */
+.switch button {
+  all: unset; cursor: pointer; padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--ink-soft);
+  transition: color .2s;
+}
+.switch button + button { border-left: 1px dashed var(--ink-soft); }
+/* navigation hint: top right, one line */
+.hint {
+  left: auto; right: var(--gr); margin: 0 8px 0 0;
+  top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; transform: none; min-height: 32px;
+  flex-direction: column; align-items: flex-end; justify-content: center; gap: 7px; white-space: nowrap; text-align: right;
+}
+/* layout switch: top left, Wheel and Grid in one line (mirrors the hint on the right) */
+.switch {
+  left: var(--gl); right: auto; margin: 0 0 0 8px;
+  top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto; transform: none;
+  flex-direction: row;
+}
+.switch button[aria-pressed="true"] { color: var(--ink); background: var(--offwhite); }   /* only the current layout gets the off-white */
+.switch button:hover { color: var(--ink); }
+.switch button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.switch svg { width: 12px; height: 12px; }
+.stage.is-loading ~ .hint, .stage.is-loading ~ .switch, .stage.is-loading ~ .story-link { opacity: 0; }
+.hint, .switch, .story-link { transition: opacity .5s; }
+/* "Read the story": bottom left corner, opens the story pop-up */
+.story-link {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  position: fixed; z-index: 30; left: var(--gl); margin-left: 8px;
+  bottom: calc(var(--bar, 40px) + env(safe-area-inset-bottom, 0px)); transform: translateY(50%);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+  display: flex; align-items: center; gap: 8px;
+  transition: color .2s, opacity .5s;
+}
+@media (max-width: 640px) {   /* phones: the bottom line is too narrow for both, so the story link sits under the Wheel/Grid switch */
+  .story-link { bottom: auto; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); margin-left: 0; }   /* centred, under the 1/10 counter */
+}
+.story-link::after { content: ""; width: 18px; height: 1px; background: currentColor; transition: width .3s cubic-bezier(.22,.8,.25,1); }
+.story-link:hover, .story-link:focus-visible { color: var(--ink); }
+.story-link:hover::after, .story-link:focus-visible::after { width: 30px; }
+.story-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* the story pop-up: same frame as the shoe pop-up, portrait left, text right */
+.story .m-inner { grid-template-rows: minmax(0, 1fr); }   /* the row may not grow past the frame, so the text column scrolls */
+/* a stack of photo cards: swipe the top one sideways (or use the arrows) to see the next */
+.story .m-visual { padding: 6vh 4vw 4vh; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 14px; place-items: center; overflow: hidden; }
+.story .m-visual .tag { z-index: 1; }
+.story .cards { position: relative; width: min(84%, 560px); max-height: 100%; aspect-ratio: 4 / 3; touch-action: pan-y; margin-bottom: 22px; }   /* room for the fanned cards behind */
+.story .card {
+  position: absolute; inset: 0; box-sizing: border-box; padding: 8px; background: var(--paper); border: 1px solid var(--ink);
+  cursor: grab; user-select: none; -webkit-user-select: none; transform-origin: 50% 120%; will-change: transform;
+  transition: transform .45s cubic-bezier(.22,.8,.25,1), opacity .45s;
+}
+.story .card img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; mix-blend-mode: normal; }
+.story .card.is-dragging { transition: none; cursor: grabbing; }
+.story .card.is-hidden { opacity: 0; pointer-events: none; }
+.story .cards-nav { display: flex; align-items: center; gap: 14px; }
+.story .cards-nav button { all: unset; box-sizing: border-box; cursor: pointer; padding: 5px 10px; border: 1px dashed var(--ink-soft); color: var(--ink-soft); font-family: var(--mono); font-size: 12px; transition: color .2s, border-color .2s; }
+.story .cards-nav button:hover, .story .cards-nav button:focus-visible { color: var(--ink); border-color: var(--ink); }
+.story .dots i { display: inline-block; width: 6px; height: 6px; margin: 0 3px; border: 1px solid var(--ink); border-radius: 50%; }
+.story .dots i.on { background: var(--ink); }
+.story .s-cap { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); text-align: center; max-width: 560px; line-height: 1.5; }
+.story .m-text { justify-content: flex-start; gap: 16px; min-height: 0; overflow-y: auto; padding-top: 20px; padding-bottom: 40px; }   /* the text column scrolls */
+.story .m-text { position: static; }   /* so the close button can sit on the frame, not inside the scrolling column */
+.story .m-close { position: absolute; top: 20px; right: 24px; z-index: 2; background: var(--paper); }   /* same corner as the shoe pop-up's close */
+.story .m-close:hover, .story .m-close:focus-visible { background: var(--ink); color: var(--paper); }   /* same specificity as the sticky rule, so the hover must be restated here */
+.story .m-num { margin-top: 8px; }
+.story .m-name { font-size: clamp(36px, 4.4vw, 72px); }
+.story .m-note { font-size: 15px; line-height: 1.5; max-width: 52ch; }
+.story .m-note + .m-note { margin-top: -4px; }
+.story .s-credit { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-top: 8px; }
+@media (max-width: 800px) {
+  .story .m-inner { grid-template-rows: 46% 1fr; }
+  .story .m-text { padding-top: 12px; }
+  /* phones: the card stack gets the room under the tag and close button, sized by height */
+  .story .m-visual { padding: 64px 16px 12px; gap: 10px; }
+  .story .cards { width: auto; height: calc(100% - 22px); max-width: 100%; }
+  .story .s-cap { font-size: 9px; }
+}
+/* phones and tablets (portrait): shoe pop-up = text first in a compact scrolling band, the image second with most of the height;
+   story pop-up = one scrolling page, photo slider first, then the whole text */
+@media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
+  dialog.modal { width: calc(100vw - 32px); height: calc(100vh - 32px); }
+  .m-inner, .story .m-inner { grid-template-columns: 1fr; grid-template-rows: minmax(0, 30%) minmax(0, 1fr); }
+  .m-text { grid-row: 1; justify-content: flex-start; gap: 10px; overflow-y: auto; padding: 22px 32px 20px; }
+  .m-visual { grid-row: 2; border-right: 0; border-bottom: 0; border-top: 1px solid var(--ink); padding: 52px 32px 24px; }
+  .m-name, .story .m-name { font-size: clamp(32px, 5.4vw, 52px); padding-right: 110px; }   /* clear of the close button */
+  .m-note, .story .m-note { font-size: 15px; line-height: 1.5; max-width: none; }
+  .m-close { top: 16px; right: 16px; z-index: 2; background: var(--paper); }
+  .story .m-close { top: 16px; right: 16px; }
+  .story .m-text { padding-top: 22px; padding-bottom: 24px; }
+  .story .m-num { margin-top: 0; }
+  .price { left: auto; right: 32px; margin-left: 0; top: 14px; zoom: .72; }   /* hangs from the divider above the photo, top right */
+  .story .m-visual { padding: 52px 32px 20px; gap: 12px; }
+  .story .cards { width: auto; height: calc(100% - 22px); max-width: 100%; }
+  .story .m-inner { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .story .m-visual { height: min(64vh, 680px); border-top: 0; border-bottom: 1px solid var(--ink); }
+  .story .m-text { overflow: visible; min-height: 0; }
+  .story .m-close { position: fixed; top: 32px; right: 32px; }   /* stays in the corner while the page scrolls */
+}
+@media (max-width: 640px) {   /* phones: tighter frame and gutters */
+  dialog.modal { width: calc(100vw - 24px); height: calc(100vh - 24px); }
+  .m-text, .story .m-text { padding: 18px 16px 16px; }
+  .m-visual, .story .m-visual { padding: 48px 16px 16px; }
+  .m-name, .story .m-name { font-size: clamp(26px, 8vw, 36px); padding-right: 96px; }
+  .m-note, .story .m-note { font-size: 14px; }
+  .m-close, .story .m-close { top: 12px; right: 12px; }
+  .price { right: 16px; zoom: .6; }
+  .m-thumbs { gap: 8px; }
+  .m-thumbs button { width: 72px; height: 56px; }
+  .story .m-visual { height: min(66vh, 520px); }
+  .story .m-text { padding-bottom: 24px; }
+  .story .m-close { top: 24px; right: 24px; }
+}
+@media (max-width: 640px) {
+  .hint .h-keys { display: none; }
+  /* phones: keep the bottom free for the shoe name, move hint and switch to the top corners */
+  .hint { margin-right: 0; top: calc(16px + env(safe-area-inset-top, 0px)); }
+  .switch { margin-left: 0; }
+  .hint { margin-left: 0; max-width: 40vw; }
+  .switch { margin-right: 0; }
+  .switch button { padding: 7px 9px; }
+  /* phones: Wheel and Grid stacked, one per line */
+  .switch { flex-direction: column; }
+  .switch button + button { border-left: 0; border-top: 1px dashed var(--ink-soft); }
+}
+.hint .h-turn { gap: .6em; }
+@media (max-width: 599px) {   /* small screens: the highlighted shoe 25% smaller too */
+  .slot.is-active .shoe.drawn,
+  .slot.is-active .hit:hover .shoe.drawn,
+  .slot.is-active .hit:focus-visible .shoe.drawn { transform: scale(.94); }   /* was .75; 25% bigger */
+}
+@media (max-width: 449px) {   /* narrow phones: smaller hint, on two lines */
+  .hint { font-size: 8px; }
+  .hint .h-turn { flex-direction: column; align-items: flex-end; gap: 3px; }
+}
+
+/* wheel counter: "1/10" at the top centre, follows the wheel; display only */
+.count {
+  position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+  top: calc(16px + env(safe-area-inset-top, 0px)); min-height: 32px;
+  display: flex; align-items: center; pointer-events: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em; font-variant-numeric: tabular-nums;
+  transition: opacity .55s ease, visibility 0s linear 0s;
+}
+.count .c-now { color: var(--ink); }
+.count .c-total { color: var(--ink-soft); }
+body.mode-grid .count, .stage.is-loading ~ .count { opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }

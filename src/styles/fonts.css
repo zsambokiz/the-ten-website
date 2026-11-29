@@ -1,0 +1,4 @@
+/* FreeSans (GNU FreeFont, free licence): a Helvetica-style fallback for
+   machines without Helvetica Neue. The files live in public/fonts/. */
+@font-face { font-family: "FreeSans Web"; font-weight: 400; font-display: swap; src: url("/fonts/FreeSans.woff2") format("woff2"); }
+@font-face { font-family: "FreeSans Web"; font-weight: 700; font-display: swap; src: url("/fonts/FreeSansBold.woff2") format("woff2"); }

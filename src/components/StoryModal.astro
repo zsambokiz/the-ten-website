@@ -1,0 +1,29 @@
+---
+// "Read the story" link and the pop-up it opens.
+---
+<button class="story-link" id="story-link" type="button">"Read the story"</button>
+
+<dialog class="modal story" id="story" aria-labelledby="s-name">
+  <div class="m-inner">
+    <div class="m-visual">
+      <span class="tag">"Virgil Abloh"</span>
+      <div class="cards" id="s-cards" aria-label="Photos of Virgil Abloh. Swipe a card sideways, or use the arrows."></div>
+      <div class="cards-nav">
+        <button type="button" id="s-prev" aria-label="Previous photo">←</button>
+        <span class="dots" id="s-dots" aria-hidden="true"></span>
+        <button type="button" id="s-next" aria-label="Next photo">→</button>
+      </div>
+      <span class="s-cap" id="s-cap" aria-live="polite"></span>
+    </div>
+    <div class="m-text">
+      <button class="m-close" id="s-close" type="button">Close ×</button>
+      <span class="m-num">The story  ·  2017 – 2021</span>
+      <h2 class="m-name" id="s-name">"The Ten"</h2>
+      <span class="m-group">"Virgil Abloh × Nike"</span>
+      <p class="m-note">In September 2017, during New York Fashion Week, Nike unveiled "The Ten": ten of its most iconic sneakers, taken apart and rebuilt by Virgil Abloh, the Chicago-born designer who had founded Off-White four years earlier.</p>
+      <p class="m-note">Abloh worked like an editor, not an inventor. His rule was to change a design by only about three percent: cut the upper open with a seam ripper, pull the Swoosh loose, print the obvious in Helvetica and quotation marks, "AIR", "SHOELACES", "FOAM", and leave the orange zip tie on as if the shoe were still a sample.</p>
+      <p class="m-note">Five pairs were "Revealing", cut open by hand so the construction shows. Five were "Ghosting", with translucent uppers that let you see straight through to the build. Together they became the most sought-after sneaker release of the decade and turned the collaboration into a running series that lasted until 2021.</p>
+      <p class="m-note">Abloh went on to become the first Black artistic director of menswear at Louis Vuitton in 2018. He died on 28 November 2021, aged 41. The Ten remain his clearest statement: that a familiar object, questioned carefully, can be made new.</p>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,445 @@
+/* Wheel, grid, pop-ups and the intro animation. */
+import { GHOSTING, REVEALING, SHOES, SPECS, numOf, toeOf, STORY_CARDS } from "../data/shoes.js";
+import { sneakerSVG } from "./sneaker-svg.js";
+
+const N = SHOES.length, STEP = 360 / N;
+/* the three shoes on show sit wider apart on the orbit than a tenth of it, so the side ones reach toward the screen edges */
+const SPREAD_WIDE = 36;   /* close together, like the Sotheby's ring */
+const SPREAD_NARROW = 50;   /* under 600px: more room between the three shoes */
+const narrowMQ = matchMedia("(max-width: 599px)");
+/* phones held upright: the whole ring of ten is on show, the highlighted shoe pulled out bigger at 12 o'clock (see fit()) */
+const ringMQ = matchMedia("(max-width: 640px) and (orientation: portrait)");
+ringMQ.addEventListener("change", () => { if (typeof fit === "function") fit(); if (typeof render === "function") render(); });
+let SPREAD = narrowMQ.matches ? SPREAD_NARROW : SPREAD_WIDE;
+document.getElementById("stage").style.setProperty("--spread", SPREAD + "deg");
+narrowMQ.addEventListener("change", e => {
+  SPREAD = e.matches ? SPREAD_NARROW : SPREAD_WIDE;
+  document.getElementById("stage").style.setProperty("--spread", SPREAD + "deg");
+  if (typeof render === "function") render();
+});
+
+const stage = document.getElementById("stage");
+const wheel = document.getElementById("wheel");
+
+const slots = SHOES.map((s, i) => {
+  const el = document.createElement("div");
+  el.className = "slot";
+  el.style.setProperty("--i", i);
+  const n = String(i + 1).padStart(2, "0");
+  el.innerHTML = `<span class="label">"${s.name}"</span>
+    <button class="hit" type="button" tabindex="-1" aria-label="View the shoe: ${s.name}">
+      <span class="shoe drawn">${s.src ? `<img src="${s.src}" alt="" style="--toe:${toeOf(s)}">` : sneakerSVG({ ...SPECS[s.name], group: s.group })}
+        <span class="view" aria-hidden="true"><span>"View</span><b>the shoe"</b></span>
+      </span>
+      <span class="g-cta">"View the details" →</span>
+    </button>`;
+  el.querySelector(".hit").addEventListener("click", () => {
+    if (el.classList.contains("is-active")) openModal(i);
+  });
+  wheel.appendChild(el);
+  return el;
+});
+
+const now = document.createElement("div");
+now.className = "now";
+now.innerHTML = `<button type="button" class="now-arrow" data-dir="-1" aria-label="Previous shoe">←</button><span aria-live="polite"></span><button type="button" class="now-arrow" data-dir="1" aria-label="Next shoe">→</button>`;
+stage.appendChild(now);
+const nowName = now.querySelector("span");
+now.querySelectorAll(".now-arrow").forEach(b => {
+  b.addEventListener("pointerdown", e => e.stopPropagation());   /* not a wheel drag */
+  b.addEventListener("click", e => { e.stopPropagation(); turn(+b.dataset.dir); });
+});
+function showName(name) {
+  const t = `"${name}"`;
+  if (nowName.textContent === t) return;
+  now.classList.remove("in");
+  nowName.textContent = t;
+  void now.offsetWidth;            /* restart the rise */
+  now.classList.add("in");
+}
+
+/* fit: the upright highlighted shoe gets all the height between the heading and the name line */
+const headLine2 = document.querySelector(".headline .l2");
+const tallScreen = matchMedia("(orientation: portrait)");   /* phones and tablets held upright: the shoe is centred under the heading */
+function fit() {
+  const H = stage.clientHeight, W = stage.clientWidth;
+  const headBottom = headLine2.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+  const gap = Math.max(40, Math.min(H, 900) * .07), nameRoom = 64;   /* breathing room under the heading; stops growing past a 900px-tall screen */
+  let len = H - headBottom - gap - nameRoom;
+  len = Math.max(160, Math.min(len, 400, W * .85));   /* on narrow screens the width limits it; stops at its 1440px-screen size */
+  let rise = nameRoom + len / 2;
+  if (tallScreen.matches) {   /* tablets in portrait: a bigger shoe, centred in the space between the heading and the name line */
+    const avail = H - headBottom - nameRoom;
+    len = Math.max(160, Math.min(W * .85, avail * .92, 800));   /* 25% bigger than before (was .68 / .85 / 640) */
+    rise = H - (headBottom + avail / 2);
+  }
+  stage.classList.toggle("ring", ringMQ.matches);
+  stage.style.removeProperty("--r");
+  if (ringMQ.matches) {
+    /* s = length of a shoe on the ring, r = ring radius (shoes nearly touching), A = length of the highlighted shoe,
+       which stands on the ring at 12 o'clock and reaches up towards the heading */
+    const top = headBottom + 18, bottom = H - nameRoom - 14, avail = bottom - top;
+    let s = W * .355, A = Math.min(avail - 2.52 * s, W * .8);
+    if (A < 1.7 * s) { s = avail / 4.22; A = 1.7 * s; }
+    const r = .96 * s, outer = r + s / 2, spare = Math.max(0, avail - (2.52 * s + A));
+    const yc = bottom - outer - spare / 2;   /* ring centre */
+    len = A; rise = H + r - yc;
+    stage.style.setProperty("--r", r + "px");
+    stage.style.setProperty("--ring-k", s / A);
+    stage.style.setProperty("--ring-lift", (.1 * s + A / 2) + "px");
+  }
+  stage.style.setProperty("--shoe-len", len + "px");
+  stage.style.setProperty("--rise", rise + "px");
+  stage.style.setProperty("--head-bottom", headBottom + "px");
+}
+fit();
+addEventListener("resize", fit);
+addEventListener("resize", () => setTimeout(fit, 650));   /* again once the heading has finished sliding (rotating a tablet moves it) */
+if (document.fonts) document.fonts.ready.then(fit);
+
+/* step grows forever in either direction, so the wheel never "rewinds" */
+let step = 0;
+function render() {
+  const idx = ((step % N) + N) % N;
+  slots.forEach((el, i) => {
+    const on = i === idx;
+    const d = Math.min((i - idx + N) % N, (idx - i + N) % N);
+    el.classList.toggle("is-active", on);
+    el.classList.toggle("is-near", d === 1);
+    el.querySelector(".hit").tabIndex = on ? 0 : -1;
+    const sd = ((i - idx + N + N / 2) % N) - N / 2;   /* signed distance from the highlighted shoe */
+    el.style.setProperty("--rel", Math.max(-1, Math.min(1, sd)));
+    el.style.setProperty("--a", ringMQ.matches ? `${(i - step) * STEP}deg` : `${sd * SPREAD}deg`);   /* full ring: true tenths, and the angle never rewinds, so every shoe glides one place per turn */
+  });
+  showName(SHOES[idx].name);
+  if (typeof showCount === "function") showCount(idx);
+}
+function turn(dir) { if (modal.open || story.open || loading) return; step += dir; render(); }
+/* counter at the top centre: 1/10, 2/10 ... follows the wheel (display only, not clickable) */
+const count = document.createElement("div");
+count.className = "count"; count.setAttribute("role", "status");
+count.innerHTML = `<span class="c-now">1</span><span class="c-total">/${N}</span>`;
+stage.after(count);
+const countNow = count.querySelector(".c-now");
+function showCount(idx) { countNow.textContent = idx + 1; count.setAttribute("aria-label", `Shoe ${idx + 1} of ${N}`); }
+
+/* ---------- modal ---------- */
+const modal = document.getElementById("modal");
+function openModal(i) {
+  const s = SHOES[i];
+  const n = String(i + 1).padStart(2, "0");
+  document.getElementById("m-tag").textContent = `"${s.group.toUpperCase()}"`;
+  const mImg = document.getElementById("m-img");
+  const setMain = src => { mImg.innerHTML = `<img src="${src}" alt="${s.name}">`; };
+  /* gallery: the three Farfetch views (side, angled, sole); the wheel cutout is not used here */
+  const key = s.src ? s.src.split("/").pop().split(".")[0] : "";
+  const views = s.src ? [1, 2, 3].map(n => `images/detail/${key}-${n}.jpg`) : [];
+  if (views.length) setMain(views[0]);
+  else mImg.innerHTML = `<div class="drawing">${sneakerSVG({ ...SPECS[s.name], group: s.group })}</div>`;
+  const th = document.getElementById("m-thumbs");
+  th.innerHTML = views.map((v, k) =>
+    `<button type="button" class="${k ? "" : "is-on"}" data-src="${v}" aria-label="View ${k + 1}"><img src="${v}" alt=""></button>`).join("");
+  th.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    th.querySelectorAll("button").forEach(x => x.classList.toggle("is-on", x === b));
+    setMain(b.dataset.src);
+  }));
+  document.getElementById("m-price").textContent = s.price ? "$" + s.price : "-";
+  const pr = document.querySelector(".price");           /* restart the swing each time */
+  pr.style.animation = "none"; void pr.offsetWidth; pr.style.animation = "";
+  document.getElementById("m-num").textContent = `${String(numOf(s) || i + 1).padStart(2, "0")} / 10  ·  c. 2017`;
+  document.getElementById("m-name").textContent = `"${s.name}"`;
+  document.getElementById("m-group").textContent = `"${s.group}"`;
+  document.getElementById("m-note").textContent =
+    (s.note ? s.note + " " : "") + (s.group === "Revealing" ? REVEALING : GHOSTING);
+  modal.showModal();
+  requestAnimationFrame(() => modal.classList.add("is-open"));
+}
+/* story pop-up */
+const story = document.getElementById("story");
+/* the photo cards */
+const cardsBox = document.getElementById("s-cards"), capEl = document.getElementById("s-cap"), dotsEl = document.getElementById("s-dots");
+let cardAt = 0;
+const cardEls = STORY_CARDS.map((c, i) => {
+  const d = document.createElement("div"); d.className = "card"; d.innerHTML = `<img src="${c.src}" alt="${c.alt}" draggable="false">`;
+  cardsBox.appendChild(d); return d;
+});
+dotsEl.innerHTML = STORY_CARDS.map(() => "<i></i>").join("");
+function layoutCards() {
+  const n = cardEls.length;
+  cardEls.forEach((el, i) => {
+    const k = (i - cardAt + n) % n;             /* 0 = on top, 1 = behind it, 2 = behind that */
+    el.style.zIndex = n - k;
+    el.classList.toggle("is-hidden", k > 2);
+    el.style.transform = k === 0 ? "" : k === 1 ? "translateY(10px) scale(.96) rotate(-2.5deg)" : "translateY(20px) scale(.92) rotate(2deg)";
+  });
+  capEl.textContent = STORY_CARDS[cardAt].cap;
+  dotsEl.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === cardAt));
+}
+function flyCard(dir) {                           /* the top card leaves to one side, the next one comes up */
+  const n = cardEls.length, top = cardEls[cardAt];
+  top.classList.remove("is-dragging");
+  top.style.transform = `translateX(${dir * 130}%) rotate(${dir * 18}deg)`;
+  setTimeout(() => { top.classList.add("is-hidden"); cardAt = (cardAt + 1) % n; layoutCards(); }, 320);
+}
+function backCard() {                             /* the previous card comes back in from the left */
+  const n = cardEls.length; cardAt = (cardAt - 1 + n) % n;
+  const el = cardEls[cardAt];
+  el.classList.add("is-dragging"); el.classList.remove("is-hidden"); el.style.zIndex = n + 1; el.style.transform = "translateX(-130%) rotate(-18deg)";
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.remove("is-dragging"); layoutCards(); }));
+}
+document.getElementById("s-next").addEventListener("click", () => flyCard(1));
+document.getElementById("s-prev").addEventListener("click", backCard);
+/* swipe / drag the top card */
+let cdrag = null;
+cardsBox.addEventListener("pointerdown", e => {
+  const top = cardEls[cardAt]; if (e.target.closest(".card") !== top) return;
+  cdrag = { x0: e.clientX, dx: 0, el: top }; top.classList.add("is-dragging"); top.setPointerCapture(e.pointerId); e.preventDefault();
+});
+cardsBox.addEventListener("pointermove", e => {
+  if (!cdrag) return; cdrag.dx = e.clientX - cdrag.x0;
+  cdrag.el.style.transform = `translateX(${cdrag.dx}px) rotate(${cdrag.dx / 18}deg)`;
+});
+const endCardDrag = () => {
+  if (!cdrag) return; const { dx, el } = cdrag; cdrag = null;
+  if (Math.abs(dx) > 80) flyCard(dx > 0 ? 1 : -1);
+  else { el.classList.remove("is-dragging"); el.style.transform = ""; }
+};
+cardsBox.addEventListener("pointerup", endCardDrag); cardsBox.addEventListener("pointercancel", endCardDrag);
+story.addEventListener("keydown", e => { if (e.key === "ArrowRight") flyCard(1); if (e.key === "ArrowLeft") backCard(); });
+layoutCards();
+function openStory() { story.showModal(); requestAnimationFrame(() => story.classList.add("is-open")); story.querySelector(".m-text").scrollTop = 0; story.querySelector(".m-inner").scrollTop = 0; }
+function closeStory() { story.classList.remove("is-open"); setTimeout(() => story.close(), 250); }
+document.getElementById("story-link").addEventListener("click", openStory);
+document.getElementById("s-close").addEventListener("click", closeStory);
+story.addEventListener("cancel", e => { e.preventDefault(); closeStory(); });
+story.addEventListener("click", e => { if (e.target === story) closeStory(); });
+function closeModal() {
+  modal.classList.remove("is-open");
+  setTimeout(() => modal.close(), 250);
+}
+document.getElementById("m-close").addEventListener("click", closeModal);
+modal.addEventListener("cancel", e => { e.preventDefault(); closeModal(); });
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+/* one shoe per scroll gesture: accumulate, then lock briefly */
+let acc = 0, locked = false;
+const THRESHOLD = 40, LOCK_MS = 420;
+function feed(delta) {
+  if (locked) return;
+  acc += delta;
+  if (Math.abs(acc) >= THRESHOLD) {
+    turn(Math.sign(acc));
+    acc = 0; locked = true;
+    setTimeout(() => { locked = false; }, LOCK_MS);
+  }
+}
+window.addEventListener("wheel", e => { if (mode === "grid" || modal.open || story.open) return; e.preventDefault(); feed(e.deltaY || e.deltaX); }, { passive: false });   /* while a pop-up is open the wheel leaves scrolling (touchpad too) to the pop-up */
+
+/* touch: swipe left/right or up/down. The turn follows the distance the finger has travelled, not the time it stays down:
+   one shoe once the swipe passes 28px, one more for every further 140px; dragging back turns it back */
+const SWIPE_START = 28, SWIPE_STEP = 140;
+let tx = null, ty = null, swiped = 0;
+window.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = 0; }, { passive: true });
+window.addEventListener("touchmove", e => {
+  if (ty === null || modal.open || story.open || mode === "grid") return;
+  if (e.cancelable) e.preventDefault();
+  const dx = tx - e.touches[0].clientX, dy = ty - e.touches[0].clientY;
+  const d = Math.abs(dx) > Math.abs(dy) ? dx : dy, far = Math.abs(d);
+  const want = far < SWIPE_START ? 0 : Math.sign(d) * (1 + Math.floor((far - SWIPE_START) / SWIPE_STEP));
+  while (swiped !== want) { const dir = Math.sign(want - swiped); turn(dir); swiped += dir; }
+}, { passive: false });
+const endTouch = () => { tx = ty = null; };
+window.addEventListener("touchend", endTouch); window.addEventListener("touchcancel", endTouch);
+
+/* mouse: grab the wheel and drag left or right (drag left = next shoe) */
+let dragX = null, dragged = false;
+/* the drag area is only the wheel band: under the heading, above the name line, and not out at the far edges */
+export function inDragZone(x, y) {
+  const top = document.querySelector(".headline").getBoundingClientRect().bottom;
+  const bottom = innerHeight - 56;
+  return y > top && y < bottom && x > innerWidth * .1 && x < innerWidth * .9;
+}
+stage.addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse" || e.button !== 0 || modal.open || story.open || mode === "grid") return;
+  if (!inDragZone(e.clientX, e.clientY)) return;
+  dragX = e.clientX; dragged = false; acc = 0;
+  stage.classList.add("is-grabbing");
+});
+window.addEventListener("pointermove", e => {
+  if (dragX === null) return;
+  const dx = dragX - e.clientX;
+  if (Math.abs(dx) > 4) dragged = true;
+  feed(dx * 1.2); dragX = e.clientX;
+});
+window.addEventListener("pointerup", () => {
+  if (dragX === null) return;
+  dragX = null; acc = 0; stage.classList.remove("is-grabbing");
+});
+/* a drag never counts as a click on the highlighted shoe */
+stage.addEventListener("click", e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+stage.addEventListener("dragstart", e => e.preventDefault());
+
+window.addEventListener("keydown", e => {
+  if (modal.open || story.open || mode === "grid") return;
+  if (e.key === " " && e.target.closest && e.target.closest("button")) return;   /* Space on a focused button presses that button; the arrows still turn the wheel from anywhere */
+  if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); turn(1); }
+  if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); turn(-1); }
+});
+
+render();
+
+/* ---------- layout switch: wheel <-> grid ---------- */
+let mode = "wheel";
+const gTop = document.getElementById("g-top");
+const gCells = document.getElementById("g-cells");
+function currentIdx() { return ((step % N) + N) % N; }
+let gridOrder = null;   /* fixed places for the nine: only the clicked shoe and the highlighted one swap */
+function renderGrid() {
+  const idx = currentIdx(), top = SHOES[idx];
+  if (!gridOrder) gridOrder = Array.from({ length: N - 1 }, (_, k) => (idx + 1 + k) % N);
+  const pos = gridOrder.indexOf(idx);
+  if (pos >= 0) {                                          /* the new highlight leaves its cell; the old highlight takes that cell */
+    const prev = [...Array(N).keys()].find(i => i !== idx && !gridOrder.includes(i));
+    gridOrder[pos] = prev;
+  }
+  /* the grid shows the original StockX cutouts (their own shadow); the wheel uses Zoltan's edited ones */
+  const gridSrc = sh => sh.src.replace("images/shoes/", "images/shoes-orig/");
+  gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta">"View the details" →</span>`;
+  gTop.setAttribute("aria-label", `View the shoe: ${top.name}`);
+  gCells.innerHTML = "";
+  gridOrder.forEach(i => {                           /* the other nine, each in its own fixed place */
+    const sh = SHOES[i];
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "g-cell";
+    b.setAttribute("aria-label", `Highlight ${sh.name}`);
+    b.innerHTML = `<img src="${gridSrc(sh)}" alt=""><span class="g-num">${numOf(sh)}.</span>`;
+    b.addEventListener("click", () => highlight(i));
+    gCells.appendChild(b);
+  });
+}
+function highlight(i) {
+  const idx = currentIdx();
+  let d = (i - idx + N) % N; if (d > N / 2) d -= N;      /* shortest way round, so the wheel agrees */
+  const go = () => { step += d; render(); renderGrid(); };
+  document.startViewTransition ? document.startViewTransition(go) : go();
+}
+gTop.addEventListener("click", () => openModal(currentIdx()));
+function setMode(m) {
+  mode = m;
+  document.body.classList.toggle("mode-grid", m === "grid");
+  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  if (m === "grid") renderGrid();
+  /* the heading resizes over .6s; refit the wheel every frame so the shoe grows with it instead of jumping */
+  const t0 = performance.now();
+  (function tick() { fit(); if (performance.now() - t0 < 720) requestAnimationFrame(tick); })();
+}
+document.querySelectorAll(".switch button").forEach(b =>
+  b.addEventListener("click", e => { e.stopPropagation(); setMode(b.dataset.mode); }));
+
+/* ---------- loading animation (timeline from the canvas, left to right) ---------- */
+let loading = true;
+(function loader() {
+  const box = document.getElementById("loader");
+  const word = box.querySelector(".ld-word span");
+  const ring = box.querySelector(".ld-ring");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let anims = [], timers = [], finished = false;
+
+  function finish() {
+    if (finished) return; finished = true;
+    anims.forEach(a => a.cancel()); timers.forEach(clearTimeout);
+    box.classList.add("is-done");
+    stage.classList.remove("is-loading");
+    loading = false;
+  }
+  if (reduce) { finish(); return; }
+
+  /* the ring: the same ten shoes, toes pointing outward, like the Sotheby's photo */
+  SHOES.forEach((s, i) => {
+    const img = new Image();
+    img.src = s.src; img.alt = ""; img.style.setProperty("--i", i); img.style.setProperty("--toe", toeOf(s));
+    ring.appendChild(img);
+  });
+
+  /* measure the real wheel so the ring can land exactly on it */
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const probe = getComputedStyle(stage);
+  const px = v => { const d = document.createElement("div"); d.style.position = "absolute"; d.style.width = v; stage.appendChild(d); const w = d.getBoundingClientRect().width; d.remove(); return w; };
+  const r = px(probe.getPropertyValue("--r"));
+  const drop = wheel.getBoundingClientRect().top - stage.getBoundingClientRect().top - H;   /* the wheel centre, measured: on phones it sits on the screen, so this is negative */
+  const sideImg = slots[1].querySelector("img");
+  const sw = (sideImg && sideImg.offsetWidth) || px("calc(" + probe.getPropertyValue("--slot-h") + " * 1.5 * 1.41)");
+  const rTight = sw * 0.88;                        /* shoes nearly touching, like the photo */
+  ring.style.setProperty("--ld-r", rTight + "px");
+  ring.style.setProperty("--ld-sw", sw + "px");   /* same size the shoes have on the live wheel */
+  const outer = rTight + sw * 0.5;
+  const s1 = 0.33 * Math.min(W, H) / outer;          /* first ring: about two-thirds of the short side */
+  const T = (x, y, rot, sc) => `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${sc})`;
+  const cx = W / 2, cy = H / 2;
+
+  /* 1: "nike", "×", "off-white" build up in one line, then "The Ten" lands underneath; the block holds, then fades */
+  const line = [...box.querySelectorAll(".ld-line span")], big = box.querySelector(".ld-big span");
+  const fade = (el, at, dur, out) => timers.push(setTimeout(() => anims.push(el.animate(
+    out ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: "ease-in-out", fill: "forwards" })), at));
+  line.forEach((el, k) => fade(el, 300 + k * 380, 350));
+  fade(big, 1500, 450);
+  const T1 = 2900;                                   /* the heading block is gone by here */
+  [...line, big].forEach(el => fade(el, T1 - 400, 400, true));
+  /* 2: a few words of the story on one screen: line by line, word by word, then a pause to read */
+  const factBox = box.querySelector(".ld-fact");
+  const FACTS = ["September 2017, New York Fashion Week.", "Ten Nike icons, taken apart and rebuilt by Virgil Abloh.", "Sold out in minutes. Resold for up to ten times retail."];
+  factBox.innerHTML = FACTS.map(l => `<div>${l.split(" ").map(w => `<span>${w}</span>`).join(" ")}</div>`).join("");
+  const WORDGAP = 170, LINEGAP = 650;               /* slow enough to read along */
+  let tw = T1 + 200;
+  factBox.querySelectorAll("div").forEach((ln, k) => {
+    if (k) tw += LINEGAP;
+    ln.querySelectorAll("span").forEach(w => { fade(w, tw, 420); tw += WORDGAP; });
+  });
+  const T2 = tw + 1900;                              /* hold the finished screen, then let it go */
+  timers.push(setTimeout(() => anims.push(factBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "ease-in-out", fill: "forwards" })), T2));
+
+  /* 4–9: ring appears, spins 0 → 44 → 180 → 235, grows, then drops into the wheel */
+  const t0 = T2 + 550;
+  timers.push(setTimeout(() => {
+    /* turn, move and grow run as separate, overlapping animations so the speed never jumps:
+       one long eased turn (passing 44°, 180°, 235°) ending on the Air Jordan 1,
+       while the drop and zoom ease in over the second half */
+    const D = 6300;   /* a calm turn that finishes briskly */
+    ring.style.opacity = 1;
+    /* the shoes show up one by one, in ring order, quickly, while the ring is already turning:
+       one every 2.7% of the turn, all ten in by about a quarter of the way */
+    ring.querySelectorAll("img").forEach((im, i) => {
+      im.style.opacity = 0;
+      anims.push(im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 90 + i * D * .027, easing: "ease-out", fill: "both" }));
+    });
+    anims.push(ring.animate([{ rotate: "0deg" }, { rotate: "360deg" }],
+      { duration: D, easing: "cubic-bezier(.45,.05,.4,1)", fill: "both" }));   /* less braking at the end */
+    const a = ring.animate([
+      { translate: `${cx}px ${cy}px`, scale: s1 },
+      { translate: `${cx}px ${H + drop}px`, scale: 1 }
+    ], { duration: D * .55, delay: D * .45, easing: "cubic-bezier(.5,0,.2,1)", fill: "both" });
+    anims.push(a);
+    /* the ring opens out to the wheel radius (transition on the images) */
+    /* the heading and portrait come in as the ring settles (artboard 2) */
+    timers.push(setTimeout(() => stage.classList.add("show-head"), D * .72));
+    timers.push(setTimeout(() => { ring.classList.add("settle"); ring.style.setProperty("--ld-r", r + "px"); }, D * .5));
+    a.finished.then(() => {
+      stage.classList.remove("is-loading");        /* real wheel fades in over the ring */
+      anims.push(ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "forwards" }));   /* a quick hand-over to the real wheel */
+      timers.push(setTimeout(finish, 470));
+    }).catch(() => {});
+  }, t0 - 100));   /* ring fades in just as off-white has gone, no overlap */
+
+  /* a click, key or scroll skips straight to the hero; on a touch screen only a tap does, so the start of a swipe can't end the intro by accident */
+  window.addEventListener("pointerdown", e => { if (loading && e.pointerType === "mouse") finish(); }, { passive: true });
+  ["keydown", "wheel"].forEach(ev =>
+    window.addEventListener(ev, () => { if (loading) finish(); }, { once: true, passive: true }));
+  let tap = null;
+  window.addEventListener("touchstart", e => { tap = loading ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  window.addEventListener("touchend", e => {
+    if (!loading || !tap) return;
+    const t = e.changedTouches[0], moved = Math.hypot(t.clientX - tap[0], t.clientY - tap[1]);
+    tap = null;
+    if (moved < 10) { if (e.cancelable) e.preventDefault(); finish(); }   /* no click follows, so the tap can't also open the shoe underneath */
+  }, { passive: false });
+})();

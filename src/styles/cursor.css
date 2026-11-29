@@ -1,0 +1,17 @@
+/* ---------- cursor: a small orange dot; over anything you can use, an orange pill names the action in quotes ----------
+   mouse and touchpad only; touch screens keep normal tapping */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cur, html.has-cur * { cursor: none !important; }
+}
+.cur { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .2s; --tie: #ff6a13; }
+.cur.is-in { opacity: 1; }
+.cur .c-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--tie); transition: transform .2s; }
+.cur.is-down .c-dot { transform: scale(.7); }
+.cur .c-pill {
+  position: absolute; left: 14px; top: 12px; white-space: nowrap;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 1;
+  background: var(--tie); color: #fff; padding: 6px 9px 5px;
+  transform-origin: 0 0; transform: scale(.4); opacity: 0; transition: transform .25s cubic-bezier(.22,.8,.25,1), opacity .2s;
+}
+.cur.has-label .c-pill { transform: scale(1); opacity: 1; }
+.cur.is-down .c-pill { transform: scale(.92); }

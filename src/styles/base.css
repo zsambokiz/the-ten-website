@@ -1,0 +1,96 @@
+/* Layout: one sticky 100vh stage. Big heading on top, a wheel of the ten
+   silhouettes whose centre sits on the bottom edge, so only the upper half
+   shows. Each scroll step turns the wheel one shoe; the shoe at 12 o'clock
+   is the highlighted one. Scrolling never ends: the wheel just keeps turning.
+   Single theme by choice: white ground, black ink. */
+:root {
+  --paper: #ffffff;
+  --offwhite: #f8f7f4;   /* lighter off-white: name labels and the layout switch */
+  --ink: #0a0a0a;
+  --ink-soft: #8a8a8a;
+  --rule: #e2e2e2;
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --helvetica: "Helvetica Neue", Helvetica, "FreeSans Web", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --gl: max(16px, env(safe-area-inset-left, 0px));
+  --gr: max(16px, env(safe-area-inset-right, 0px));
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { overflow-x: hidden; overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--display); overflow: hidden; overflow: clip;   /* clip: nothing can scroll sideways, not even when a half-visible shoe gets focus */
+  overscroll-behavior: none;
+}
+
+.stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100dvh;
+  overflow: hidden; overflow: clip;   /* the side shoes hang off the screen edges; clip so they never make the page scroll sideways */
+  outline: none;
+}
+
+/* the heading */
+.headline {
+  position: absolute; z-index: 2;
+  top: calc(max(22vh, 100vh - 702px) + env(safe-area-inset-top, 0px));   /* on screens taller than 900px it keeps its 1440x900 distance above the wheel, so the composition holds together */
+  left: 0; right: 0;
+  margin: 0; text-align: center;
+  font-family: var(--helvetica);
+  font-weight: 700;
+  text-transform: uppercase; line-height: .86; letter-spacing: -.035em;
+  padding-left: var(--gl); padding-right: var(--gr);
+  pointer-events: none;
+}
+.headline .l1 { display: block; font-size: clamp(18px, 3.15vw, 44px); letter-spacing: -.02em; color: #9a9a9a; text-transform: none; }  /* gray, lowercase top line for hierarchy */
+.headline .l2 { display: block; font-size: clamp(36px, 7.8vw, 112px); }   /* about 15% smaller again; both lines stop growing at 44px / 112px (a 1440px screen) */
+.headline .x, .headline .q { font-weight: 400; }
+
+
+/* Virgil: round profile image above the heading; hover or focus opens the big portrait */
+.profile {
+  position: absolute; z-index: 12;   /* the portrait pops above the shoes */ left: 50%;
+  top: calc(max(22vh, 100vh - 702px) - 92px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center;
+}
+.avatar {
+  all: unset; box-sizing: border-box; cursor: zoom-in;
+  width: 68px; height: 68px; border-radius: 50%; overflow: hidden;
+  border: 1px solid var(--ink);
+  transition: transform .35s cubic-bezier(.22,.8,.25,1);
+}
+.avatar img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover;   /* square crop centred on the whole face */
+  filter: grayscale(1) contrast(1.05);
+}
+.avatar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pop {
+  position: absolute; top: calc(100% + 12px); left: 50%;
+  width: 360px; margin: 0;
+  background: var(--paper); border: 1px solid var(--ink); padding: 10px 10px 12px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateX(-50%) translateY(-8px) rotate(0deg) scale(.9); transform-origin: 50% 0;
+  transition: opacity .3s, transform .4s cubic-bezier(.22,.8,.25,1), visibility 0s linear .4s;
+}
+.pop img { display: block; width: 100%; height: auto; }   /* colour photo on hover */
+.pop figcaption {
+  margin-top: 8px; display: flex; flex-direction: column; gap: 2px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+}
+.profile:hover .avatar, .avatar:focus-visible { transform: scale(1.06); }
+.profile:hover .pop, .profile:focus-within .pop {
+  opacity: 1; visibility: visible;
+  transform: translateX(-50%) translateY(0) rotate(-4deg) scale(1);
+  transition: opacity .3s, transform .4s cubic-bezier(.22,.8,.25,1), visibility 0s;
+}
+@media (max-width: 640px) {
+  .profile { top: calc(22vh - 76px + env(safe-area-inset-top, 0px)); }
+  .avatar { width: 54px; height: 54px; }
+  .pop { width: min(300px, 80vw); }
+}
+@media (prefers-reduced-motion: reduce) { .avatar, .pop { transition: none; } }

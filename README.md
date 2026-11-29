@@ -29,7 +29,8 @@ I worked on the project on 28 November 2026, five years to the day after Virgil 
 
 ## Tech
 
-- Plain HTML, CSS and JavaScript in a single `index.html`: no framework, no build step, no dependencies.
+- [Astro](https://astro.build) static site: markup, styles and scripts live in separate files and are bundled at build time.
+- Plain CSS and JavaScript (ES modules): no UI framework, no runtime dependencies.
 - Native `<dialog>` elements for the pop-ups.
 - Google Fonts (Archivo, JetBrains Mono) and a local FreeSans fallback.
 - Static hosting on Vercel.
@@ -38,27 +39,42 @@ I worked on the project on 28 November 2026, five years to the day after Virgil 
 
 ```
 .
-├── index.html          # the whole site: markup, styles, scripts
-├── fonts/              # FreeSans fallback
-└── images/
-    ├── shoes/          # wheel cut-outs (edited PNGs, saved as WebP)
-    ├── shoes-orig/     # larger cut-outs used in the grid
-    ├── detail/         # three product views per shoe for the pop-up
-    ├── story/          # photos for Virgil's story
-    └── virgil*.jpg     # portrait
+├── src/
+│   ├── pages/index.astro     # the page: puts the components together, loads the scripts
+│   ├── layouts/Base.astro    # <head>, fonts, global styles
+│   ├── components/           # Stage, Controls, ShoeModal, StoryModal (markup only)
+│   ├── styles/               # global.css imports the rest in order: base, wheel, modal,
+│   │                         # controls, cursor, grid, loader, responsive
+│   ├── scripts/
+│   │   ├── main.js           # wheel, grid, pop-ups, intro animation
+│   │   ├── cursor.js         # orange cursor (mouse and touchpad only)
+│   │   └── sneaker-svg.js    # line drawings of the silhouettes
+│   └── data/shoes.js         # the ten shoes, their texts, the story photo cards
+├── public/
+│   ├── fonts/                # FreeSans fallback
+│   └── images/
+│       ├── shoes/            # wheel cut-outs (edited PNGs, saved as WebP)
+│       ├── shoes-orig/       # larger cut-outs used in the grid
+│       ├── detail/           # three product views per shoe for the pop-up
+│       ├── story/            # photos for Virgil's story
+│       └── virgil*.jpg       # portrait
+└── concept/index.html        # the original single-file version, kept as a snapshot (not deployed)
 ```
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder:
-
 ```bash
-npx serve .
+npm install
+npm run dev        # http://localhost:4321
 ```
+
+`npm run build` writes the static site to `dist/`; `npm run preview` serves that build.
+
+The single-file concept still opens straight in a browser: `concept/index.html`.
 
 ## Deploy
 
-Push to GitHub and import the repository in Vercel. Use Framework Preset **Other**, leave the build command empty, and set the output directory to the root.
+Push to GitHub and import the repository in Vercel. `vercel.json` sets the Framework Preset to **Astro**, so the build command (`astro build`) and output directory (`dist`) need no further settings.
 
 ## Process
 

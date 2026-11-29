@@ -1,0 +1,78 @@
+/* ---------- grid layout: the whole grid on one screen; heading shrinks to make room ----------
+   highlighted shoe sits on top of the 3x3 with no box; the nine share dashed lines, no gaps;
+   shoes stand on the sole (level side view) */
+.headline, .profile { transition: top .6s cubic-bezier(.22,.8,.25,1), left .6s cubic-bezier(.22,.8,.25,1), right .6s cubic-bezier(.22,.8,.25,1); }
+.headline .l1, .headline .l2 { transition: font-size .6s cubic-bezier(.22,.8,.25,1); }
+.avatar { transition: transform .35s cubic-bezier(.22,.8,.25,1), width .6s, height .6s; }
+/* grid: the two-line heading and the profile image in one row, top right corner, heading right-aligned (the image sits at the far right) */
+body.mode-grid { --gh1: clamp(14px, 1.9vw, 27px); --gh2: clamp(30px, 4.4vw, 63px); --gtop: calc(16px + env(safe-area-inset-top, 0px)); --gav: calc((var(--gh1) + var(--gh2)) * .86); }   /* portrait as tall as the two heading lines */
+body.mode-grid .headline { top: var(--gtop); left: var(--gl); right: calc(var(--gr) + var(--gav) + 14px); text-align: right; padding-left: 0; padding-right: 0; }
+body.mode-grid .headline .l1 { font-size: var(--gh1); }
+body.mode-grid .headline .l2 { font-size: var(--gh2); }
+body.mode-grid .profile { left: auto; right: var(--gr); transform: none; top: var(--gtop); }   /* top-right block: portrait top and bottom line up with the heading, top edge on the same line as the switch */
+body.mode-grid .avatar { width: var(--gav); height: var(--gav); }
+body.mode-grid .pop { left: auto; right: 0; transform: translateX(0) translateY(-8px) scale(.9); transform-origin: 100% 0; }
+body.mode-grid .profile:hover .pop, body.mode-grid .profile:focus-within .pop { transform: translateX(0) translateY(0) rotate(-4deg) scale(1); }
+body.mode-grid .stage { cursor: default; }
+/* wheel and grid cross-fade; nothing snaps */
+.wheel, .now, .hint, .grid-view { transition: opacity .55s ease, visibility 0s linear 0s; }
+body.mode-grid .wheel, body.mode-grid .now, body.mode-grid .hint { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .55s ease, visibility 0s linear .55s; }
+.grid-view { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .55s ease, visibility 0s linear .55s; }
+body.mode-grid .grid-view { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .55s ease .15s, visibility 0s linear 0s; }
+.grid-view {
+  position: absolute; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  /* room left under the heading row; the grid takes all the rest of the screen */
+  --gt: calc(var(--gtop) + (var(--gh1) + var(--gh2)) * .86 + 1.5vh);
+  top: var(--gt);
+  --cw: min(calc((100vw - 48px) / 3), calc((100dvh - var(--gt) - 16px) / 3.9));   /* top box 1.2 + three rows of .9 */
+  display: flex; align-items: flex-end; justify-content: center;
+}
+body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0px)); --gh1: clamp(14px, 1.9vw, 27px); --gh2: clamp(30px, 4.4vw, 63px); }   /* same geometry while fading out */
+@media (max-width: 640px) { body.mode-grid, body:not(.mode-grid) .grid-view { --gh1: 12px; --gh2: 26px; } }   /* phones: small enough to clear the Wheel/Grid switch */
+@media (max-width: 769px), (min-width: 641px) and (orientation: portrait) {   /* grid view (phones, tablets in portrait): "Read the story" moves under the heading and portrait, top right, without its dash; the grid steps down to make room */
+  body.mode-grid .story-link {
+    top: calc(var(--gtop) + (var(--gh1) + var(--gh2)) * .86 + 12px); bottom: auto;
+    left: auto; right: var(--gr); transform: none; margin: 0;
+  }
+  body.mode-grid .story-link::after { display: none; }
+  body.mode-grid .grid-view { --gt: calc(var(--gtop) + (var(--gh1) + var(--gh2)) * .86 + 1.5vh + 30px); }
+}
+.g-wrap { width: calc(3 * var(--cw)); }
+.g-top, .g-cell {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: block; overflow: hidden;
+}
+.g-top { width: calc(2 * var(--cw)); height: calc(1.2 * var(--cw)); margin: 0 auto; overflow: visible; }
+.g-cells {
+  display: grid; grid-template-columns: repeat(3, var(--cw));
+  border-top: 1px dashed var(--ink-soft); border-left: 1px dashed var(--ink-soft);
+}
+.g-cell { height: calc(var(--cw) * .9); border-right: 1px dashed var(--ink-soft); border-bottom: 1px dashed var(--ink-soft); }
+.g-top img, .g-cell img {
+  position: absolute; left: 50%; top: 50%; height: auto; max-width: none;
+  transform: translate(-50%, -50%);   /* standing on the sole, level, like a shoe on a shelf */
+  transition: transform .5s cubic-bezier(.22,.8,.25,1);
+}
+.g-cell img { width: 86%; }   /* room to zoom without clipping: 86% x 1.12 fits the cell */
+.g-top img { width: 92%; top: 44%; }   /* sits a little higher in its box */
+.g-cell:hover img, .g-cell:focus-visible img { transform: translate(-50%, -50%) scale(1.12); }
+.g-top:hover img, .g-top:focus-visible img { transform: translate(-50%, -50%) scale(1.06); }
+.g-top:focus-visible, .g-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.g-num { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: none; padding: 3px 6px; background: var(--paper); border: 1px dashed var(--ink-soft); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); line-height: 1; }
+.g-name .g-num { position: static; display: inline-block; margin-right: 8px; vertical-align: middle; }   /* the highlighted number sits in the name label, just before the name */
+/* hover on the highlighted shoe: an overlay message as well as the zoom */
+.g-cta {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -30%); z-index: 3; pointer-events: none;
+  padding: 8px 14px; background: var(--ink); color: var(--paper); white-space: nowrap;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  opacity: 0; transition: opacity .25s, transform .35s cubic-bezier(.22,.8,.25,1);
+}
+.g-top:focus-visible .g-cta { opacity: 1; transform: translate(-50%, -50%); }
+.slot .g-cta { display: none; }
+.slot.is-active .g-cta { display: block; }
+.slot.is-active .hit:focus-visible .g-cta { opacity: 1; transform: translate(-50%, -50%); }
+.g-name {   /* highlighted name: rotated 90deg anticlockwise, reading bottom to top, standing above the 3x3 grid at its left edge, beside the highlighted shoe */
+  position: absolute; top: 100%; left: calc(-.5 * var(--cw)); z-index: 2;
+  transform-origin: 0 0; transform: rotate(-90deg) translate(10px, 0);   /* stands above the grid line, on the left edge, next to the highlighted shoe */
+  padding: 6px 12px; background: var(--offwhite); white-space: nowrap;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+}

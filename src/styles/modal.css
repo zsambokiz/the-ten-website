@@ -1,0 +1,114 @@
+/* ---------- modal ---------- */
+dialog.modal {
+  width: min(calc(100vw - 48px), 1300px); height: calc(100vh - 48px);   /* never wider than 1300px */
+  max-width: none; max-height: none;
+  margin: auto; padding: 0;
+  border: 1px solid var(--ink); background: var(--paper); color: var(--ink);
+  opacity: 0; transform: translateY(24px) scale(.985);
+  overflow: visible;   /* the zip tie's head sits above the top line */
+  transition: opacity .35s, transform .45s cubic-bezier(.22,.8,.25,1);
+}
+dialog.modal.is-open { opacity: 1; transform: none; }
+dialog.modal::backdrop { background: rgba(255,255,255,.82); backdrop-filter: blur(4px); }
+.m-inner {
+  height: 100%; position: relative;
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.m-visual {
+  position: relative; border-right: 1px solid var(--ink);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 18px; place-items: center; padding: 6vh 4vw 4vh;
+}
+/* webshop-style gallery: the cutout plus two more views, click a thumbnail to swap the main image */
+.m-thumbs { display: flex; gap: 12px; justify-content: center; }
+#m-img { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; overflow: hidden; }   /* the main photo stays inside its row, above the thumbnails */
+#m-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.m-thumbs button {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  width: 95px; height: 73px; padding: 5px; background: var(--paper);   /* 25% larger */
+  border: 1px solid var(--ink-soft); display: grid; place-items: center;
+  transition: border-color .2s, transform .2s;
+}
+.m-thumbs button img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.m-thumbs button:hover, .m-thumbs button:focus-visible { border-color: var(--ink); transform: translateY(-2px); }
+.m-thumbs button.is-on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.m-visual .ph {
+  width: min(70%, 46vh); aspect-ratio: 3 / 4;
+  border: 1px dashed var(--ink-soft);
+  border-radius: 42% 42% 14% 14% / 30% 30% 10% 10%;
+  display: grid; place-items: center;
+  font-family: var(--display); font-weight: 900; font-stretch: 66%; font-size: clamp(60px, 10vw, 160px); color: var(--rule);
+}
+#m-img { width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; }
+.m-visual img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.m-visual .tag {
+  position: absolute; left: 24px; top: 20px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+}
+.m-text {
+  position: relative; overflow-y: auto;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 20px;
+  padding: 72px 4vw 5vh;
+}
+.m-num { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.m-name {
+  margin: 0; font-family: var(--helvetica); font-weight: 700; text-transform: uppercase; letter-spacing: -.03em;
+  font-size: clamp(40px, 5.6vw, 96px); line-height: .9; text-wrap: balance;
+}
+.m-group { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.m-note { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.55; font-stretch: 100%; }
+.m-close {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  position: absolute; top: 20px; right: 24px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  padding: 8px 12px; border: 1px solid var(--ink);
+  transition: background .2s, color .2s;
+}
+.m-close:hover, .m-close:focus-visible { background: var(--ink); color: var(--paper); }
+@media (max-width: 800px) {
+  dialog.modal { width: calc(100vw - 24px); height: calc(100vh - 24px); }
+  .m-inner { grid-template-columns: 1fr; grid-template-rows: 45% 1fr; }
+  .m-visual { border-right: 0; border-bottom: 1px solid var(--ink); }
+  .m-text { justify-content: flex-start; padding-top: 24px; }
+  .m-close { top: 12px; right: 12px; z-index: 2; background: var(--paper); }
+}
+
+@media (max-width: 640px) {
+  .stage { --slot-w: min(22vw, 18vh); }
+  .slot .label { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel, .slot, .slot .shoe, .slot .view, dialog.modal { transition: none; }
+}
+
+
+/* price: a red tag on an orange Off-White zip tie, top left of the shoe photo, under the quoted label */
+.m-inner { --tie: #ff6a13; --tie-dark: #b33f00; }   /* Off-White orange plastic strap */
+.price {
+  position: absolute; left: 100%; margin-left: -56px; top: 24px; z-index: 5;   /* hangs on the vertical divider, from the top of the screen */
+  width: 112px; transform-origin: 50% 0;
+  filter: drop-shadow(3px 10px 10px rgba(0, 0, 0, .22)) drop-shadow(0 2px 2px rgba(0, 0, 0, .12));   /* the tag and strap cast a soft shadow (the punched-hole mask would clip a box-shadow) */
+  animation: swing 1.6s cubic-bezier(.3,.7,.3,1) both;
+}
+.price .zip { display: block; width: 42px; height: 84px; margin: 0 auto -26px; overflow: visible; position: relative; z-index: 1; }   /* back strand, behind the tag */
+.price .zip-front { position: absolute; left: 50%; top: 0; transform: translateX(-50%); margin: 0; z-index: 3; pointer-events: none; }   /* front strand, head and tail */
+.price .pin { position: absolute; left: 50%; top: -22px; width: 40px; height: 40px; margin-left: -20px; z-index: 4; overflow: visible; pointer-events: none; }   /* pinned through the strap's head; the tag swings from here */
+.ptag {
+  position: relative; box-sizing: border-box; z-index: 2;
+  padding: 30px 12px 13px; background: var(--tie); color: var(--paper);   /* price mark in the brand orange of the zip tie */
+  border-radius: 9px 9px 4px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,.15);
+  /* a real punched hole, so the strap behind shows through it */
+  -webkit-mask: radial-gradient(circle at 50% 16px, transparent 5.5px, #000 6px);
+          mask: radial-gradient(circle at 50% 16px, transparent 5.5px, #000 6px);
+}
+.p-hole { position: absolute; left: 50%; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 3px #3a3a3a; }   /* metal eyelet */
+.p-k { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.p-v { font-family: var(--helvetica); font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -.03em; }
+.p-s { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.75);
+       border-top: 1px solid rgba(255,255,255,.35); padding-top: 5px; width: 100%; }
+@keyframes swing {
+  0% { transform: rotate(12deg); } 35% { transform: rotate(-7deg); } 65% { transform: rotate(3deg); } 100% { transform: rotate(-3deg); }
+}
+@media (max-width: 800px) { .price { left: 50%; top: 28px; zoom: .72; } }   /* phones have no vertical divider: stay centered */   /* phones: smaller, so the shoe stays visible */
+@media (prefers-reduced-motion: reduce) { .price { animation: none; transform: rotate(-3deg); } }

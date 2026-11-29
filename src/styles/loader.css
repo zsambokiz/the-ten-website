@@ -1,0 +1,39 @@
+/* ---------- loading animation ----------
+   nike → × → off-white → the ring of ten spins (0°, 44°, 180°, 235°) → grows →
+   drops into place as the wheel while the heading appears */
+.loader { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.loader.is-done { display: none; }
+.ld-word {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  text-align: center; overflow: hidden; line-height: 1.05;
+  font-family: var(--helvetica); font-weight: 700; letter-spacing: -.035em;
+  font-size: clamp(28px, 4.2vw, 60px); color: var(--ink);   /* smaller brand words */
+}
+.ld-word span { display: inline-block; opacity: 0; }
+.ld-line { font-size: clamp(22px, 3.2vw, 46px); letter-spacing: -.02em; color: #9a9a9a; line-height: 1.1; }   /* like the hero's gray top line */
+.ld-line .x { font-weight: 400; }
+.ld-big { font-size: clamp(44px, 8vw, 115px); text-transform: uppercase; line-height: .9; margin-top: .08em; }
+.ld-fact { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); font-weight: 400; letter-spacing: 0; font-size: clamp(16px, 2vw, 29px); line-height: 1.35; }
+.ld-fact div { margin: .35em 0; }
+@property --ld-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.ld-ring.settle img:not(:first-child) { --k: .64; }
+.ld-ring { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: transform, opacity; }
+.ld-ring img {
+  position: absolute; left: 0; top: 0; height: auto; max-width: none;
+  width: var(--ld-sw);
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 36deg)) translateY(calc((var(--ld-r) + var(--ld-lift, 0px)) * -1)) translateX(calc(var(--toe, 0) * var(--ld-sw) * var(--k, 1))) rotate(90deg) scale(var(--k, 1));
+  transition: transform 3.4s cubic-bezier(.5,0,.2,1);
+  filter: drop-shadow(14px 10px 10px rgba(0, 0, 0, .20));   /* same toe-end shadow as on the live wheel */
+}
+/* touch screens: a quiet line saying how to skip the intro */
+.ld-skip {
+  position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: none; text-align: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
+}
+@media (pointer: coarse) { .ld-skip { display: block; } }
+/* while loading, the hero waits underneath */
+.stage.is-loading:not(.show-head) .headline, .stage.is-loading:not(.show-head) .profile,
+.stage.is-loading .wheel, .stage.is-loading .now { opacity: 0; }
+.stage .headline, .stage .profile { transition: opacity 1.4s ease; }
+.stage .wheel, .stage .now { transition: opacity .8s ease; }
+.stage.is-loading { cursor: default; }

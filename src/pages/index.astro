@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import Stage from "../components/Stage.astro";
+import Controls from "../components/Controls.astro";
+import ShoeModal from "../components/ShoeModal.astro";
+import StoryModal from "../components/StoryModal.astro";
+---
+<Base
+  title={'Nike x Off-White "The Ten"'}
+  description="An interactive design study of the 2017 Nike x Off-White collaboration by Virgil Abloh: ten shoes on a wheel you can turn, open and read about."
+>
+  <Stage />
+  <Controls />
+  <ShoeModal />
+  <StoryModal />
+</Base>
+
+<script>
+  import "../scripts/main.js";
+  import "../scripts/cursor.js";
+</script>
