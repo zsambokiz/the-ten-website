@@ -78,8 +78,8 @@ The Wheel/Grid switch lays out all ten shoes on one screen, numbered as in the o
 ├── public/
 │   ├── fonts/                # FreeSans fallback
 │   └── images/
-│       ├── shoes/            # wheel cut-outs (edited PNGs, saved as WebP)
-│       ├── shoes-orig/       # larger cut-outs used in the grid
+│       ├── shoes/            # shoe cut-outs for the wheel and the grid (edited PNGs, saved as WebP)
+│       ├── shoes-orig/       # the original cut-outs (no longer used)
 │       ├── detail/           # three product views per shoe for the pop-up
 │       ├── story/            # photos for Virgil's story
 │       └── virgil*.jpg       # portrait

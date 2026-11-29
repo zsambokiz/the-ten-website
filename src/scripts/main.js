@@ -377,8 +377,8 @@ function renderGrid() {
     const prev = [...Array(N).keys()].find(i => i !== idx && !gridOrder.includes(i));
     gridOrder[pos] = prev;
   }
-  /* the grid shows the original StockX cutouts (their own shadow); the wheel uses Zoltan's edited ones */
-  const gridSrc = sh => sh.src.replace("images/shoes/", "images/shoes-orig/");
+  /* the grid shows the same edited cut-outs as the wheel */
+  const gridSrc = sh => sh.src;
   gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta">"View the details" →</span><span class="g-tip" aria-hidden="true">"Tap" for a<br>closer look<svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="3 3" d="M49 1C48 17 33 25 27 16C23 9 33 5 35 14C37 25 20 31 5 27" /><path d="M11 21L4 27L12 31" /></svg></span>`;   /* g-tip: the phone hint, to the right of the shoe (see responsive.css) */
   gTop.setAttribute("aria-label", `View the shoe: ${top.name}`);
   gCells.innerHTML = "";
