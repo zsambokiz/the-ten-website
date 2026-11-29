@@ -1,37 +1,62 @@
 # "THE TEN" — Nike × Off-White
 
-> A deconstructed, interactive landing page for the 2017 Nike × Off-White collaboration by Virgil Abloh.
+> An interactive telling of the 2017 Nike × Off-White collaboration by Virgil Abloh: ten shoes on a wheel you can turn, open and read about.
 
-A design study. Ten shoes sit on a wheel you can turn, open and read about, styled after the collection itself: quotation marks, exposed construction, and the orange zip tie.
+**Live:** [the-ten-story.zoltanzsamboki.dev](https://the-ten-story.zoltanzsamboki.dev)
 
-**Live:** [the-ten-site.zoltanzsamboki.dev](https://the-ten-site.zoltanzsamboki.dev)
+A design study. The page borrows its look from the collection itself: labels in "quotation marks", dashed construction lines, Helvetica, black and white, and the orange of the zip tie.
 
 ---
 
 ## Concept
 
-The idea came from the first article I read on the topic, a Sotheby's piece on "The Ten" that showed all ten shoes arranged in a ring, toes facing out. That ring became the core of the site. The page opens with the ring spinning, which then settles into a large wheel. The visitor turns it one shoe at a time, like flipping through the collection.
+The idea came from the first article I read on the topic, a Sotheby's piece on "The Ten" that showed all ten shoes arranged in a ring, toes facing out. That ring became the core of the site. The page opens with the ring spinning, then it settles into a wheel the visitor turns one shoe at a time, like flipping through the collection.
 
-The visual language borrows from the shoes: labels in "quotation marks", dashed construction lines, Helvetica, mostly black and white, and the Off-White zip-tie orange `#ff6a13` as the only accent colour.
+The only accent colour is the Off-White zip-tie orange, `#ff6a13`. Everything else is ink, paper and gray.
 
 I worked on the project on 28 November 2026, five years to the day after Virgil Abloh's death.
 
-## Features
+## What you can do on it
 
-- **Intro animation:** "nike × off-white" builds up and "The Ten" appears. Three short facts come in word by word, then the ten shoes spin in a ring and drop into place as the wheel.
-- **Shoe wheel:** ten shoes on a large circle, turned one at a time by scroll, mouse drag, touch swipe or the arrow keys. It loops endlessly. The top shoe is in colour with its name below, and a `1/10` counter shows where you are.
-- **Shoe details:** clicking the highlighted shoe opens a pop-up with three photos (side, angled, sole), the shoe's group (Revealing or Ghosting), its story, and the 2017 retail price on an orange zip-tie tag.
-- **Grid view:** a Wheel/Grid switch lays out all ten shoes on one screen, numbered as in the official collection, with the selected shoe large at the top.
-- **Virgil's story:** "Read the story" opens a pop-up with swipeable photo cards and scrollable text about Virgil Abloh.
-- **Custom cursor:** with a mouse or touchpad, a small orange dot shows a label in quotes, such as "View the details", "Drag" or "Read". Touch devices keep normal tapping.
-- **Responsive and capped:** works on phones and tall screens, and stops growing past a 1440px-wide screen so the layout stays balanced on large monitors.
-- **Accessible basics:** keyboard control, focus states, `aria` labels, and reduced motion respected for the swinging price tag.
+### The intro
+
+"nike × off-white" appears letter by letter, then "The Ten". Three short lines of the story follow word by word, the last one in bold. The ten shoes then spin in as a ring and drop into place as the wheel. A click, a key press, a scroll or a tap skips it; nothing underneath can be pressed while it plays.
+
+### The wheel
+
+| | Desktop and tablet | Phone (held upright) |
+|---|---|---|
+| What you see | Three shoes on a large arc: the highlighted one and its two neighbours | The whole ring of ten, the highlighted shoe pulled out at the top |
+| How it turns | Scroll, drag, or the arrow keys | Like the click wheel of an old iPod: put a finger on the ring and move it round the centre, forwards or back |
+| Feedback | An orange cursor that names the action ("Drag", "View the details") | A tick for every shoe that passes, with a sound on/off button in the bottom left corner |
+| Counter | `1/10` at the top | `1/10` in the middle of the dial |
+
+On a phone a small note with a curly dashed arrow points at the highlighted shoe: "Tap" for a closer look.
+
+### Shoe details
+
+Tapping or clicking the highlighted shoe opens a pop-up with three photos (side, angled, sole), the shoe's group (Revealing or Ghosting), its story, and the 2017 retail price on an orange zip-tie tag.
+
+### Grid view
+
+The Wheel/Grid switch lays out all ten shoes on one screen, numbered as in the official collection, with the selected shoe large at the top. On a phone the same "closer look" note sits beside it, placed so it never touches the shoe.
+
+### Virgil's story
+
+"Read the story" opens a pop-up with a stack of photo cards you can swipe through, and the story of the collection underneath.
+
+### Built to hold up
+
+- Works from a 320px phone to a large monitor, and stops growing past a 1440px-wide screen so the layout stays balanced.
+- Keyboard control, visible focus states and `aria` labels throughout.
+- Visitors who have asked their device for reduced motion skip the intro and get a still price tag.
 
 ## Tech
 
 - [Astro](https://astro.build) static site: markup, styles and scripts live in separate files and are bundled at build time.
-- Plain CSS and JavaScript (ES modules): no UI framework, no runtime dependencies.
+- Plain CSS and JavaScript (ES modules). No UI framework and no runtime dependencies.
 - Native `<dialog>` elements for the pop-ups.
+- The tick is made in the browser with the Web Audio API. There is no sound file.
 - Google Fonts (Archivo, JetBrains Mono) and a local FreeSans fallback.
 - Static hosting on Vercel.
 
@@ -46,7 +71,7 @@ I worked on the project on 28 November 2026, five years to the day after Virgil 
 │   ├── styles/               # global.css imports the rest in order: base, wheel, modal,
 │   │                         # controls, cursor, grid, loader, responsive
 │   ├── scripts/
-│   │   ├── main.js           # wheel, grid, pop-ups, intro animation
+│   │   ├── main.js           # wheel and phone dial, tick sound, grid, pop-ups, intro animation
 │   │   ├── cursor.js         # orange cursor (mouse and touchpad only)
 │   │   └── sneaker-svg.js    # line drawings of the silhouettes
 │   └── data/shoes.js         # the ten shoes, their texts, the story photo cards
@@ -74,11 +99,11 @@ The single-file concept still opens straight in a browser: `concept/index.html`.
 
 ## Deploy
 
-Push to GitHub and import the repository in Vercel. `vercel.json` sets the Framework Preset to **Astro**, so the build command (`astro build`) and output directory (`dist`) need no further settings.
+Push to GitHub and import the repository in Vercel. `vercel.json` sets the Framework Preset to **Astro**, so the build command (`astro build`) and output directory (`dist`) need no further settings. The site is served at `the-ten-story.zoltanzsamboki.dev`.
 
 ## Process
 
-Designed by Zoltan and built iteratively with Claude: **111 versions** and **79 design comments**, from the first wheel sketch to the final cursor. Each change was reviewed visually in the browser on desktop and phone before the next step.
+Designed by Zoltan and built iteratively with Claude, from the first wheel sketch to the phone dial. Each change was reviewed visually in the browser on desktop and phone before the next step.
 
 ## Credits
 
