@@ -166,7 +166,7 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
       Read the story    [icon]
    Black mode / White mode [icon]   (always the mode a tap switches to)
    The labels come from ::after, so the words in the buttons stay for screen readers. Last in the file so it beats the rules above */
-.menu-btn, .menu-veil { display: none; }
+.menu-btn, .menu-veil, .info-btn { display: none; }   /* .info-btn: desktop and tablets only */
 @media (max-width: 640px) {
   .menu-btn {
     all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center;
@@ -223,3 +223,79 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .story-link .sl-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out, not shown */
   .switch button:focus-visible, .story-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 }
+
+/* ---------- desktop and tablets: four icon boxes in the top left corner ----------
+     [Dark / Light mode]      the mode you are not in
+     [Grid / Wheel view]      the view you are not in
+     [Read the story]         book icon (same as the phone menu)
+     [i] Navigation           opens the "scroll or drag" hint under it
+   Hover or keyboard focus slides the label out to the right of the box (no orange cursor label on these). On screens wider than 1440px the corner items stay at the
+   edges of a centred 1440px area instead of running out to the window edges */
+@media (min-width: 641px) {
+  :root { --cl: calc(max(0px, (100vw - 1440px) / 2) + var(--gl)); --cr: calc(max(0px, (100vw - 1440px) / 2) + var(--gr)); }
+  /* the "i" box, fourth in the column; the hint opens under it on hover, click or keyboard focus */
+  .info-btn {
+    all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center;
+    position: fixed; z-index: 30; top: calc(16px + 138px + env(safe-area-inset-top, 0px)); left: var(--cl); margin-left: 8px;
+    color: var(--ink-soft); transition: opacity .5s, color .2s;
+  }
+  .info-btn svg {   /* the icon box, same as the three above */
+    display: block; box-sizing: content-box; width: 14px; height: 14px; padding: 11px;
+    border: 1px dashed var(--ink-soft); background: var(--paper);
+  }
+  .info-btn:hover, .info-btn:focus-visible, .info-btn[aria-expanded="true"] { color: var(--ink); }
+  .info-btn:focus-visible { outline: 0; }
+  .info-btn:focus-visible svg { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .stage.is-loading ~ .info-btn { opacity: 0; }
+  body.mode-grid .info-btn { opacity: 0; visibility: hidden; }   /* the hint is about the wheel */
+  .hint {
+    left: var(--cl); right: auto; margin: 0 0 0 8px; top: calc(16px + 184px + env(safe-area-inset-top, 0px));   /* under the "i" box */
+    align-items: flex-start; text-align: left;
+    padding: 10px 12px; border: 1px dashed var(--ink-soft); background: var(--paper);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity .2s, transform .2s, visibility 0s .2s;
+  }
+  body:not(.mode-grid) .info-btn:hover ~ .hint,
+  body:not(.mode-grid) .info-btn:focus-visible ~ .hint,
+  body:not(.mode-grid) .info-btn[aria-expanded="true"] ~ .hint { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .2s; }
+  .switch, .story-link, body.mode-grid .story-link {
+    --t0: calc(16px + env(safe-area-inset-top, 0px));
+    left: var(--cl); right: auto; bottom: auto; transform: none; margin: 0 0 0 8px;
+  }
+  .switch { border: 0; background: none; font-size: 0; }
+  .switch.theme { top: var(--t0); }
+  .switch:not(.theme) { top: calc(var(--t0) + 46px); }   /* 38px box + 8px gap */
+  .story-link, body.mode-grid .story-link { top: calc(var(--t0) + 92px); }
+  .switch button[aria-pressed="true"] { display: none; }   /* only the option a click switches to */
+  .switch button, .switch button + button, .story-link, body.mode-grid .story-link {
+    display: flex; flex-direction: row; align-items: center; gap: 0;   /* icon box on the left, label on its right */
+    padding: 0; border: 0; background: none; color: var(--ink-soft); text-decoration: none;
+  }
+  /* the icon box */
+  .switch svg, .story-link .sl-book {
+    display: block; box-sizing: content-box; width: 14px; height: 14px; padding: 11px;
+    border: 1px dashed var(--ink-soft); background: var(--paper);
+  }
+  .story-link .sl-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out, not shown */
+  /* the label, hidden until hover or keyboard focus */
+  .switch button::after, .story-link::after, body.mode-grid .story-link::after, .info-btn::after {
+    display: block; overflow: hidden; white-space: nowrap; width: auto; height: auto; max-width: 0; opacity: 0; margin-left: 0; padding: 3px 0;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+    transition: max-width .3s cubic-bezier(.22,.8,.25,1), opacity .2s, margin-left .3s, padding .3s;
+  }
+  .switch button:hover, .switch button:focus-visible, .story-link:hover, .story-link:focus-visible { color: var(--ink); }
+  .switch button:hover::after, .switch button:focus-visible::after,
+  .story-link:hover::after, .story-link:focus-visible::after,
+  .info-btn:hover::after, .info-btn:focus-visible::after { width: auto; max-width: 160px; opacity: 1; margin-left: 8px; padding: 3px 6px; }
+  .switch button:focus-visible, .story-link:focus-visible { outline: 0; }
+  .switch button:focus-visible svg, .story-link:focus-visible .sl-book { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .switch button[data-mode="wheel"]::after { content: "Wheel view"; }
+  .switch button[data-mode="grid"]::after { content: "Grid view"; }
+  .switch button[data-theme="dark"]::after { content: "Dark mode"; }
+  .switch button[data-theme="light"]::after { content: "Light mode"; }
+  .story-link::after, body.mode-grid .story-link::after { content: "Read the story"; }
+  .info-btn::after { content: "Navigation"; }
+}
+/* phones on their side: the hint is hidden, so no "i" box either */
+@media (orientation: landscape) and (max-height: 500px) { .info-btn { display: none; } }

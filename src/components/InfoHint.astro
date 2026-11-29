@@ -1,0 +1,17 @@
+---
+// The "i" box and the "scroll or drag" hint it opens (desktop and tablets). Last in the Tab order of the top left column,
+// so it comes after "Read the story". Must follow the stage in the page (the styles use sibling selectors).
+---
+<!-- desktop and tablets: the fourth box in the top left column; hover, click or Tab shows the hint under it -->
+<button class="info-btn" id="info-btn" type="button" aria-expanded="false" aria-controls="hint" aria-label="How to turn the wheel">
+  <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+    <circle cx="8" cy="8" r="6.5" stroke-dasharray="2 1.5"/>
+    <path d="M8 7.2v4.3"/><circle cx="8" cy="4.8" r=".5" fill="currentColor"/>
+  </svg>
+</button>
+<div class="hint" id="hint">
+  <span class="h-turn"><span>Scroll or drag</span><span>to turn</span></span>
+  <span class="h-keys">or press</span>
+  <span class="h-keys"><kbd aria-label="left arrow key">&larr;</kbd><kbd aria-label="right arrow key">&rarr;</kbd> <kbd aria-label="up arrow key">&uarr;</kbd><kbd aria-label="down arrow key">&darr;</kbd></span>
+  <span class="h-keys">on your keyboard</span>
+</div>

@@ -60,7 +60,7 @@
 /* the story pop-up: same frame as the shoe pop-up, portrait left, text right */
 .story .m-inner { grid-template-rows: minmax(0, 1fr); }   /* the row may not grow past the frame, so the text column scrolls */
 /* a stack of photo cards: swipe the top one sideways (or use the arrows) to see the next */
-.story .m-visual { padding: 6vh 4vw 4vh; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 14px; place-items: center; overflow: hidden; }
+.story .m-visual { padding: 6vh 4vw 4vh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; gap: 14px; place-items: center; overflow: hidden; }   /* a set column width: left to itself, the 4:3 card stack (as tall as the row) would widen the column past the divider and push the photos under the text */
 .story .m-visual .tag { z-index: 1; }
 .story .cards { position: relative; width: min(84%, 560px); max-height: 100%; aspect-ratio: 4 / 3; touch-action: pan-y; margin-bottom: 22px; }   /* room for the fanned cards behind */
 .story .card {

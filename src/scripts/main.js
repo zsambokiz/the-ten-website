@@ -66,11 +66,8 @@ function showName(name) {
 /* fit: the upright highlighted shoe gets all the height between the heading and the name line */
 const headLine2 = document.querySelector(".headline .l2");
 const tallScreen = matchMedia("(orientation: portrait)");   /* phones and tablets held upright: the shoe is centred under the heading */
-const layoutSwitch = document.querySelector(".switch:not(.theme)"), themeSwitch = document.querySelector(".switch.theme");
-const phoneMenu = matchMedia("(max-width: 640px)");   /* the same width as the menu box in responsive.css */
+const themeSwitch = document.querySelector(".switch.theme");
 function fit() {
-  /* the Light/Dark switch sits right under the Wheel/Grid switch, no gap (the two dashed lines overlap); on phones the CSS puts it in the menu's row */
-  themeSwitch.style.top = phoneMenu.matches ? "" : (layoutSwitch.getBoundingClientRect().bottom - 1) + "px";
   const H = stage.clientHeight, W = stage.clientWidth;
   const headBottom = headLine2.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   const gap = Math.max(40, Math.min(H, 900) * .07), nameRoom = 64;   /* breathing room under the heading; stops growing past a 900px-tall screen */
@@ -124,7 +121,7 @@ themeSwitch.querySelectorAll("button").forEach(b => b.addEventListener("click", 
   document.documentElement.dataset.theme = b.dataset.theme;
   try { localStorage.setItem("ten-theme", b.dataset.theme); } catch (err) {}
   showTheme();
-  requestAnimationFrame(() => themeSwitch.querySelector('[aria-pressed="false"]')?.focus({ preventScroll: true }));   /* phones: the one icon swaps, so keep the keyboard focus on what is now showing */
+  requestAnimationFrame(() => themeSwitch.querySelector('[aria-pressed="false"]')?.focus({ preventScroll: true }));   /* only one icon shows and it swaps, so keep the keyboard focus on what is now showing */
 }));
 
 /* the tick: a very short, bright click, made in the browser (no sound file). Browsers only allow sound after a touch or a key press, so it is switched on by the first one */
@@ -256,6 +253,12 @@ function openModal(i) {
   modal.showModal();
   requestAnimationFrame(() => modal.classList.add("is-open"));
 }
+/* desktop and tablets: the "i" box opens the hint (hover does too, in CSS); a click elsewhere, Escape or the grid view closes it */
+const infoBtn = document.getElementById("info-btn");
+const setInfo = open => infoBtn.setAttribute("aria-expanded", String(open));
+infoBtn.addEventListener("click", e => { e.stopPropagation(); setInfo(infoBtn.getAttribute("aria-expanded") !== "true"); });
+document.addEventListener("click", e => { if (!e.target.closest("#info-btn")) setInfo(false); }, true);
+window.addEventListener("keydown", e => { if (e.key === "Escape" && infoBtn.getAttribute("aria-expanded") === "true") { setInfo(false); infoBtn.focus(); } });
 /* phones: the menu box opens and closes the Wheel/Grid, story and Light/Dark boxes; a choice, a tap elsewhere or Escape closes it */
 const menuBtn = document.getElementById("menu-btn");
 function setMenu(open) { document.body.classList.toggle("menu-open", open); menuBtn.setAttribute("aria-expanded", String(open)); menuBtn.setAttribute("aria-label", open ? "Close menu" : "Menu"); }
@@ -282,39 +285,49 @@ function layoutCards() {
     const k = (i - cardAt + n) % n;             /* 0 = on top, 1 = behind it, 2 = behind that */
     el.style.zIndex = n - k;
     el.classList.toggle("is-hidden", k > 2);
+    el.style.opacity = "";
     el.style.transform = k === 0 ? "" : k === 1 ? "translateY(10px) scale(.96) rotate(-2.5deg)" : "translateY(20px) scale(.92) rotate(2deg)";
   });
   capEl.textContent = STORY_CARDS[cardAt].cap;
   dotsEl.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i === cardAt));
 }
-function flyCard(dir) {                           /* the top card leaves to one side, the next one comes up */
+/* how far the top card can move to one side and still stay inside the photo column, so it never slides under the text */
+const cardsVisual = cardsBox.closest(".m-visual");
+function cardRoom(dir) {
+  const v = cardsVisual.getBoundingClientRect(), c = cardsBox.getBoundingClientRect();
+  return Math.max(24, (dir > 0 ? v.right - c.right : c.left - v.left) - 16);   /* less a little for the tilted corners */
+}
+function flyCard(dir) {                           /* the top card slides to one side, fading out before the column's edge; the next one comes up */
   const n = cardEls.length, top = cardEls[cardAt];
   top.classList.remove("is-dragging");
-  top.style.transform = `translateX(${dir * 130}%) rotate(${dir * 18}deg)`;
+  top.style.transform = `translateX(${dir * cardRoom(dir)}px) rotate(${dir * 4}deg)`; top.style.opacity = "0";
   setTimeout(() => { top.classList.add("is-hidden"); cardAt = (cardAt + 1) % n; layoutCards(); }, 320);
 }
-function backCard() {                             /* the previous card comes back in from the left */
+function backCard() {                             /* the previous card fades back in from the left */
   const n = cardEls.length; cardAt = (cardAt - 1 + n) % n;
   const el = cardEls[cardAt];
-  el.classList.add("is-dragging"); el.classList.remove("is-hidden"); el.style.zIndex = n + 1; el.style.transform = "translateX(-130%) rotate(-18deg)";
+  el.classList.add("is-dragging"); el.classList.remove("is-hidden"); el.style.zIndex = n + 1;
+  el.style.transform = `translateX(${-cardRoom(-1)}px) rotate(-4deg)`; el.style.opacity = "0";
   requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.remove("is-dragging"); layoutCards(); }));
 }
 document.getElementById("s-next").addEventListener("click", () => flyCard(1));
 document.getElementById("s-prev").addEventListener("click", backCard);
-/* swipe / drag the top card */
+/* swipe / drag the top card: it follows the finger up to the column's edge, fading as it goes */
 let cdrag = null;
 cardsBox.addEventListener("pointerdown", e => {
   const top = cardEls[cardAt]; if (e.target.closest(".card") !== top) return;
-  cdrag = { x0: e.clientX, dx: 0, el: top }; top.classList.add("is-dragging"); top.setPointerCapture(e.pointerId); e.preventDefault();
+  cdrag = { x0: e.clientX, dx: 0, el: top, roomR: cardRoom(1), roomL: cardRoom(-1) }; top.classList.add("is-dragging"); top.setPointerCapture(e.pointerId); e.preventDefault();
 });
 cardsBox.addEventListener("pointermove", e => {
   if (!cdrag) return; cdrag.dx = e.clientX - cdrag.x0;
-  cdrag.el.style.transform = `translateX(${cdrag.dx}px) rotate(${cdrag.dx / 18}deg)`;
+  const room = cdrag.dx > 0 ? cdrag.roomR : cdrag.roomL, x = Math.max(-room, Math.min(room, cdrag.dx));
+  cdrag.el.style.transform = `translateX(${x}px) rotate(${x / 40}deg)`;
+  cdrag.el.style.opacity = String(1 - .6 * Math.abs(x) / room);
 });
 const endCardDrag = () => {
   if (!cdrag) return; const { dx, el } = cdrag; cdrag = null;
   if (Math.abs(dx) > 80) flyCard(dx > 0 ? 1 : -1);
-  else { el.classList.remove("is-dragging"); el.style.transform = ""; }
+  else { el.classList.remove("is-dragging"); el.style.transform = ""; el.style.opacity = ""; }
 };
 cardsBox.addEventListener("pointerup", endCardDrag); cardsBox.addEventListener("pointercancel", endCardDrag);
 story.addEventListener("keydown", e => { if (e.key === "ArrowRight") flyCard(1); if (e.key === "ArrowLeft") backCard(); });
@@ -422,6 +435,29 @@ window.addEventListener("pointerup", () => {
 stage.addEventListener("click", e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 stage.addEventListener("dragstart", e => e.preventDefault());
 
+/* Tab turns the dial: with the highlighted shoe focused, Tab turns to the next shoe and Shift+Tab to the one before,
+   and the focus moves with it. After one full round of the ten, Tab moves on to the boxes in the top left corner
+   (Light/Dark, Wheel/Grid, the story, "i"); Shift+Tab back past where it came in leaves as usual. A keyboard is never trapped */
+let tabPos = 0;   /* how many shoes Tab has turned since the focus came into the dial */
+wheel.addEventListener("focusin", e => {
+  if (e.relatedTarget && wheel.contains(e.relatedTarget)) return;   /* moving between shoes inside the dial */
+  const fromAfter = e.relatedTarget && (wheel.compareDocumentPosition(e.relatedTarget) & Node.DOCUMENT_POSITION_FOLLOWING);
+  tabPos = fromAfter ? N - 1 : 0;   /* coming back with Shift+Tab: the whole round lies behind */
+});
+wheel.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || mode === "grid" || modal.open || story.open || loading) return;
+  const dir = e.shiftKey ? -1 : 1, next = tabPos + dir;
+  if (next < 0) return;   /* Shift+Tab back past where it came in: leave the dial as usual */
+  if (next > N - 1) {   /* the round is done: on to the boxes in the top left corner, top to bottom (each shows its label on focus) */
+    const first = [...document.querySelectorAll(".switch.theme button, .switch:not(.theme) button, .story-link, .info-btn")]
+      .find(b => b.offsetParent && getComputedStyle(b).visibility === "visible");
+    if (first) { e.preventDefault(); first.focus(); }
+    return;
+  }
+  e.preventDefault(); tabPos = next; turn(dir);
+  slots[currentIdx()].querySelector(".hit").focus({ preventScroll: true });
+});
+
 window.addEventListener("keydown", e => {
   if (modal.open || story.open || mode === "grid") return;
   if (e.key === " " && e.target.closest && e.target.closest("button")) return;   /* Space on a focused button presses that button; the arrows still turn the wheel from anywhere */
@@ -488,7 +524,7 @@ function touchesShoe(o, ir, x0, y0, x1, y1) {   /* does this box (screen positio
   return false;
 }
 function placeGridTip() {
-  const tip = gTop.querySelector(".g-tip"), img = gTop.querySelector("img"), sw = themeSwitch;   /* the lowest of the two switches */
+  const tip = gTop.querySelector(".g-tip"), img = gTop.querySelector("img"), sw = document.getElementById("menu-btn");   /* phones: the switches live in the menu, so the note goes between the menu box and the grid */
   if (!tip || !img) return;
   if (getComputedStyle(tip).display === "none") return;   /* not a phone */
   if (!img.complete || !img.naturalWidth) { tip.style.visibility = "hidden"; img.addEventListener("load", placeGridTip, { once: true }); return; }
@@ -529,7 +565,10 @@ function setMode(m) {
   (function tick() { fit(); if (performance.now() - t0 < 720) requestAnimationFrame(tick); })();
 }
 document.querySelectorAll(".switch [data-mode]").forEach(b =>
-  b.addEventListener("click", e => { e.stopPropagation(); setMode(b.dataset.mode); }));
+  b.addEventListener("click", e => {
+    e.stopPropagation(); setMode(b.dataset.mode);
+    if (document.activeElement === b) requestAnimationFrame(() => document.querySelector('.switch [data-mode][aria-pressed="false"]')?.focus({ preventScroll: true }));   /* desktop shows one icon, the view a click switches to: keep the focus on it */
+  }));
 
 /* ---------- loading animation (timeline from the canvas, left to right) ---------- */
 let loading = true;
