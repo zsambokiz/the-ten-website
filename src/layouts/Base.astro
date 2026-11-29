@@ -9,8 +9,9 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="only light" />   <!-- the site is designed light only: stops automatic dark modes repainting it -->
-    <meta name="darkreader-lock" />   <!-- same for the Dark Reader extension -->
+    <meta name="color-scheme" content="light dark" />   <!-- light or dark, following the visitor's device -->
+    <!-- a remembered Light/Dark choice is applied before the first paint, so the page never flashes the other mode -->
+    <script is:inline>try { const t = localStorage.getItem("ten-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

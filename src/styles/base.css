@@ -2,7 +2,7 @@
    silhouettes whose centre sits on the bottom edge, so only the upper half
    shows. Each scroll step turns the wheel one shoe; the shoe at 12 o'clock
    is the highlighted one. Scrolling never ends: the wheel just keeps turning.
-   Single theme by choice: white ground, black ink. */
+   White ground, black ink; dark mode swaps the two (see the tokens below). */
 :root {
   --paper: #ffffff;
   --offwhite: #f8f7f4;   /* lighter off-white: name labels and the layout switch */
@@ -14,8 +14,30 @@
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --gl: max(16px, env(safe-area-inset-left, 0px));
   --gr: max(16px, env(safe-area-inset-right, 0px));
-  color-scheme: only light;   /* "only": browsers may not force-darken the page (Chrome's auto dark mode turned the white pop-up dark and the multiplied photos muddy) */
+  --gray: #9a9a9a;      /* the gray top line of the heading */
+  --circle: #c2c2c2;    /* dashed construction circle behind the shoes */
+  --cell: #fefffe;      /* grid tiles */
+  --shadow: rgba(0, 0, 0, .20);   /* cast shadow under the shoe cut-outs */
+  --veil: rgba(255, 255, 255, .82);   /* behind an open pop-up */
+  color-scheme: light dark;   /* follows the visitor's device setting */
 }
+/* dark mode: the same design with paper and ink swapped. It follows the device unless the visitor picked
+   Light or Dark with the switch (html[data-theme], remembered on this device). The two blocks below are the same on purpose. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e0e0e; --offwhite: #1b1b1a; --ink: #f2f2ef; --ink-soft: #8c8c8c; --rule: #2a2a2a;
+    --gray: #6f6f6f; --circle: #4a4a4a; --cell: #141414; --shadow: rgba(0, 0, 0, .55); --veil: rgba(0, 0, 0, .78);
+  }
+  /* the product photos are shot on white, so the shoe pop-up keeps a light photo panel */
+  :root:not([data-theme="light"]) #modal .m-visual { --paper: #ffffff; --ink: #0a0a0a; --ink-soft: #8a8a8a; --rule: #e2e2e2; background: var(--paper); color: var(--ink); border-color: #f2f2ef; }
+}
+:root[data-theme="dark"] {
+  --paper: #0e0e0e; --offwhite: #1b1b1a; --ink: #f2f2ef; --ink-soft: #8c8c8c; --rule: #2a2a2a;
+  --gray: #6f6f6f; --circle: #4a4a4a; --cell: #141414; --shadow: rgba(0, 0, 0, .55); --veil: rgba(0, 0, 0, .78);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] #modal .m-visual { --paper: #ffffff; --ink: #0a0a0a; --ink-soft: #8a8a8a; --rule: #e2e2e2; background: var(--paper); color: var(--ink); border-color: #f2f2ef; }
+:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 html { overflow-x: hidden; overflow-x: clip; }
@@ -45,7 +67,7 @@ body {
   padding-left: var(--gl); padding-right: var(--gr);
   pointer-events: none;
 }
-.headline .l1 { display: block; font-size: clamp(18px, 3.15vw, 44px); letter-spacing: -.02em; color: #9a9a9a; text-transform: none; }  /* gray, lowercase top line for hierarchy */
+.headline .l1 { display: block; font-size: clamp(18px, 3.15vw, 44px); letter-spacing: -.02em; color: var(--gray); text-transform: none; }  /* gray, lowercase top line for hierarchy */
 .headline .l2 { display: block; font-size: clamp(36px, 7.8vw, 112px); }   /* about 15% smaller again; both lines stop growing at 44px / 112px (a 1440px screen) */
 .headline .x, .headline .q { font-weight: 400; }
 

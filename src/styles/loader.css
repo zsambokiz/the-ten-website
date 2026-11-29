@@ -11,7 +11,7 @@
   font-size: clamp(28px, 4.2vw, 60px); color: var(--ink);   /* smaller brand words */
 }
 .ld-word span { display: inline-block; opacity: 0; }
-.ld-line { font-size: clamp(22px, 3.2vw, 46px); letter-spacing: -.02em; color: #9a9a9a; line-height: 1.1; }   /* like the hero's gray top line */
+.ld-line { font-size: clamp(22px, 3.2vw, 46px); letter-spacing: -.02em; color: var(--gray); line-height: 1.1; }   /* like the hero's gray top line */
 .ld-line .x { font-weight: 400; }
 .ld-big { font-size: clamp(44px, 8vw, 115px); text-transform: uppercase; line-height: .9; margin-top: .08em; }
 .ld-fact { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); font-weight: 400; letter-spacing: 0; font-size: clamp(16px, 2vw, 29px); line-height: 1.35; }
@@ -25,7 +25,7 @@
   width: var(--ld-sw);
   transform: translate(-50%, -50%) rotate(calc(var(--i) * 36deg)) translateY(calc((var(--ld-r) + var(--ld-lift, 0px)) * -1)) translateX(calc(var(--toe, 0) * var(--ld-sw) * var(--k, 1))) rotate(90deg) scale(var(--k, 1));
   transition: transform 3.4s cubic-bezier(.5,0,.2,1);
-  filter: drop-shadow(14px 10px 10px rgba(0, 0, 0, .20));   /* same toe-end shadow as on the live wheel */
+  filter: drop-shadow(14px 10px 10px var(--shadow));   /* same toe-end shadow as on the live wheel */
 }
 /* touch screens: a quiet line saying how to skip the intro */
 .ld-skip {

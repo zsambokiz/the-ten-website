@@ -48,6 +48,7 @@ The Wheel/Grid switch lays out all ten shoes on one screen, numbered as in the o
 ### Built to hold up
 
 - Works from a 320px phone to a large monitor, and stops growing past a 1440px-wide screen so the layout stays balanced.
+- Follows the device's light or dark setting, and a Light/Dark switch (under Wheel/Grid; on phones one icon at the bottom of the switch column) overrides it, remembered on the device. In dark mode the shoe pop-up keeps a white photo panel, because the product photos are shot on white.
 - Keyboard control, visible focus states and `aria` labels throughout.
 - Visitors who have asked their device for reduced motion skip the intro and get a still price tag.
 

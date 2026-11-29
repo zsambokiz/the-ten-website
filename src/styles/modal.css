@@ -9,7 +9,7 @@ dialog.modal {
   transition: opacity .35s, transform .45s cubic-bezier(.22,.8,.25,1);
 }
 dialog.modal.is-open { opacity: 1; transform: none; }
-dialog.modal::backdrop { background: rgba(255,255,255,.82); backdrop-filter: blur(4px); }
+dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
 .m-inner {
   height: 100%; position: relative;
   display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -94,7 +94,7 @@ dialog.modal::backdrop { background: rgba(255,255,255,.82); backdrop-filter: blu
 .price .pin { position: absolute; left: 50%; top: -22px; width: 40px; height: 40px; margin-left: -20px; z-index: 4; overflow: visible; pointer-events: none; }   /* pinned through the strap's head; the tag swings from here */
 .ptag {
   position: relative; box-sizing: border-box; z-index: 2;
-  padding: 30px 12px 13px; background: var(--tie); color: var(--paper);   /* price mark in the brand orange of the zip tie */
+  padding: 30px 12px 13px; background: var(--tie); color: #fff;   /* price mark in the brand orange of the zip tie */
   border-radius: 9px 9px 4px 4px;
   display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
   box-shadow: 0 8px 20px rgba(0,0,0,.15);

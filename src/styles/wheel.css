@@ -16,7 +16,7 @@
   content: ""; position: absolute;
   width: calc(var(--r) * 2); height: calc(var(--r) * 2);
   left: calc(var(--r) * -1); top: calc(var(--r) * -1);
-  border: 1px dashed #c2c2c2; border-radius: 50%;   /* a step darker than --rule, so the circle reads behind the shoes */
+  border: 1px dashed var(--circle); border-radius: 50%;   /* a step darker than --rule, so the circle reads behind the shoes */
 }
 .slot {
   position: absolute;
@@ -62,7 +62,7 @@
   transition: transform .7s cubic-bezier(.22,.8,.25,1);
   /* the photos are shadow-free, so a soft cast shadow is added here, thrown towards the toe end of the shoe
      (the filter runs before the rotation, so the offset turns with the shoe) */
-  filter: drop-shadow(14px 10px 10px rgba(0, 0, 0, .20));
+  filter: drop-shadow(14px 10px 10px var(--shadow));
 }
 .slot.is-active .shoe.drawn > img { transform: translate(calc(-50% + var(--toe, 0) * var(--shoe-len, 0px)), -50%) rotate(90deg); }
 /* previous and next: in colour, smaller (64%) */

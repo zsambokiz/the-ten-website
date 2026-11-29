@@ -61,7 +61,9 @@ function showName(name) {
 /* fit: the upright highlighted shoe gets all the height between the heading and the name line */
 const headLine2 = document.querySelector(".headline .l2");
 const tallScreen = matchMedia("(orientation: portrait)");   /* phones and tablets held upright: the shoe is centred under the heading */
+const layoutSwitch = document.querySelector(".switch:not(.theme)"), themeSwitch = document.querySelector(".switch.theme");
 function fit() {
+  themeSwitch.style.top = (layoutSwitch.getBoundingClientRect().bottom - 1) + "px";   /* the Light/Dark switch sits right under the Wheel/Grid switch, no gap (the two dashed lines overlap) */
   const H = stage.clientHeight, W = stage.clientWidth;
   const headBottom = headLine2.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   const gap = Math.max(40, Math.min(H, 900) * .07), nameRoom = 64;   /* breathing room under the heading; stops growing past a 900px-tall screen */
@@ -78,7 +80,7 @@ function fit() {
   if (ringMQ.matches) {
     /* s = length of a shoe on the ring, r = ring radius (shoes nearly touching), A = length of the highlighted shoe,
        which stands on the ring at 12 o'clock and reaches up towards the heading */
-    const linkBottom = Math.max(0, ...[...document.querySelectorAll(".story-link, .switch")].map(el => el.getBoundingClientRect().bottom)) - stage.getBoundingClientRect().top;   /* the lowest thing in the phone header (the story link and the switch share the top right corner) */
+    const linkBottom = document.querySelector(".story-link").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;   /* the dial starts under the header; the switch column on the right runs down beside the highlighted shoe */
     const top = Math.max(headBottom + 18, linkBottom + 8), bottom = H - nameRoom - 14, avail = bottom - top;   /* the name line stays at the bottom of the screen, under the dial */
     const K = 1.6;   /* the highlighted shoe is 1.6 times the others, never double */
     const s = Math.min(W * .33, avail / (2.52 + K)), A = K * s;
@@ -100,6 +102,23 @@ fit();
 addEventListener("resize", fit);
 addEventListener("resize", () => setTimeout(fit, 650));   /* again once the heading has finished sliding (rotating a tablet moves it) */
 if (document.fonts) document.fonts.ready.then(fit);
+
+/* light / dark: follows the device until the visitor picks one; the pick is remembered on this device
+   (Base.astro applies a remembered pick before the first paint) */
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+function showTheme() {
+  const t = document.documentElement.dataset.theme || (darkMQ.matches ? "dark" : "light");
+  themeSwitch.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === t)));
+}
+showTheme();
+darkMQ.addEventListener("change", showTheme);
+themeSwitch.querySelectorAll("button").forEach(b => b.addEventListener("click", e => {
+  e.stopPropagation();
+  document.documentElement.dataset.theme = b.dataset.theme;
+  try { localStorage.setItem("ten-theme", b.dataset.theme); } catch (err) {}
+  showTheme();
+  requestAnimationFrame(() => themeSwitch.querySelector('[aria-pressed="false"]')?.focus({ preventScroll: true }));   /* phones: the one icon swaps, so keep the keyboard focus on what is now showing */
+}));
 
 /* the tick: a very short, bright click, made in the browser (no sound file). Browsers only allow sound after a touch or a key press, so it is switched on by the first one */
 let actx = null, tickBuf = null;
@@ -420,7 +439,7 @@ function touchesShoe(o, ir, x0, y0, x1, y1) {   /* does this box (screen positio
   return false;
 }
 function placeGridTip() {
-  const tip = gTop.querySelector(".g-tip"), img = gTop.querySelector("img"), sw = document.querySelector(".switch");
+  const tip = gTop.querySelector(".g-tip"), img = gTop.querySelector("img"), sw = themeSwitch;   /* the lowest of the two switches */
   if (!tip || !img) return;
   if (getComputedStyle(tip).display === "none") return;   /* not a phone */
   if (!img.complete || !img.naturalWidth) { tip.style.visibility = "hidden"; img.addEventListener("load", placeGridTip, { once: true }); return; }
@@ -454,13 +473,13 @@ gTop.addEventListener("click", () => openModal(currentIdx()));
 function setMode(m) {
   mode = m;
   document.body.classList.toggle("mode-grid", m === "grid");
-  document.querySelectorAll(".switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  document.querySelectorAll(".switch [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   if (m === "grid") renderGrid();
   /* the heading resizes over .6s; refit the wheel every frame so the shoe grows with it instead of jumping */
   const t0 = performance.now();
   (function tick() { fit(); if (performance.now() - t0 < 720) requestAnimationFrame(tick); })();
 }
-document.querySelectorAll(".switch button").forEach(b =>
+document.querySelectorAll(".switch [data-mode]").forEach(b =>
   b.addEventListener("click", e => { e.stopPropagation(); setMode(b.dataset.mode); }));
 
 /* ---------- loading animation (timeline from the canvas, left to right) ---------- */

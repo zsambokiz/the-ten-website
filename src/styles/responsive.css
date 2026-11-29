@@ -43,10 +43,12 @@
    no swipe hint; the 1/10 counter sits in the middle of the dial (see .stage.ring ~ .count below) */
 @media (max-width: 640px) {
   .stage, .hint, .switch, .count, .story-link { --row1: calc(16px + env(safe-area-inset-top, 0px)); --row2: calc(54px + env(safe-area-inset-top, 0px)); }
-  .switch { top: var(--row2); left: auto; right: var(--gr); margin: 0; flex-direction: row; font-size: 0; }   /* icons only: the words stay in the page for screen readers but take no room */
+  .switch { top: var(--row2); left: auto; right: var(--gr); margin: 0; flex-direction: column; font-size: 0; }   /* icons only, one column on the right (Wheel, Grid, then Light/Dark): the words stay in the page for screen readers but take no room */
   .switch button { padding: 12px; gap: 0; }
   .switch svg { width: 16px; height: 16px; }
-  .switch button + button { border-top: 0; border-left: 1px dashed var(--ink-soft); }
+  .switch button + button { border-left: 0; border-top: 1px dashed var(--ink-soft); }
+  .switch.theme button[aria-pressed="true"] { display: none; }   /* Light/Dark: one icon only, the mode a tap switches to */
+  .switch.theme button + button { border-top: 0; }
   .story-link, body.mode-grid .story-link {
     top: var(--row1); bottom: auto; left: auto; right: var(--gr); transform: none; margin: 0;
     min-height: 34px; font-size: 12px; color: var(--ink);
