@@ -57,7 +57,7 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
 .g-cell:hover img, .g-cell:focus-visible img { transform: translate(-50%, -50%) scale(1.12); }
 .g-top:hover img, .g-top:focus-visible img { transform: translate(-50%, -50%) scale(1.06); }
 .g-top:focus-visible, .g-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
-.g-num { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: none; padding: 3px 6px; background: var(--paper); border: 1px dashed var(--ink-soft); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); line-height: 1; }
+.g-num { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: none; padding: 3px 6px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); line-height: 1; }
 .g-name .g-num { position: static; display: inline-block; margin-right: 8px; vertical-align: middle; }   /* the highlighted number sits in the name label, just before the name */
 /* hover on the highlighted shoe: an overlay message as well as the zoom */
 .g-cta {
