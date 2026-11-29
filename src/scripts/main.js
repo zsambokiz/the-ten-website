@@ -116,8 +116,22 @@ function unlockSound() {
   } catch (e) {}
 }
 ["touchstart", "touchend", "pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, unlockSound, { passive: true }));
+/* the sound switch (bottom left on phones): the choice is remembered on this device */
+let soundOn = true;
+try { soundOn = localStorage.getItem("ten-sound") !== "off"; } catch (e) {}
+const soundBtn = document.getElementById("sound");
+function showSound() {
+  soundBtn.setAttribute("aria-pressed", soundOn);
+  soundBtn.setAttribute("aria-label", soundOn ? "Sound on. Tap to switch the tick sound off" : "Sound off. Tap to switch the tick sound on");
+}
+showSound();
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn; showSound();
+  try { localStorage.setItem("ten-sound", soundOn ? "on" : "off"); } catch (e) {}
+  if (soundOn) { unlockSound(); tick(); }   /* one tick to confirm it is back on */
+});
 function tick() {
-  if (!actx || actx.state !== "running") return;
+  if (!soundOn || !actx || actx.state !== "running") return;
   const src = actx.createBufferSource(), band = actx.createBiquadFilter(), vol = actx.createGain();
   src.buffer = tickBuf; band.type = "bandpass"; band.frequency.value = 2600; band.Q.value = 1.2; vol.gain.value = .5;
   src.connect(band).connect(vol).connect(actx.destination); src.start();
@@ -291,7 +305,7 @@ function dialMove(x, y) {
 }
 window.addEventListener("touchstart", e => {
   tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = 0; dial = null;
-  if (ringMQ.matches && mode === "wheel" && !loading && !modal.open && !story.open && e.touches.length === 1 && !e.target.closest(".switch, .story-link, .profile")) {
+  if (ringMQ.matches && mode === "wheel" && !loading && !modal.open && !story.open && e.touches.length === 1 && !e.target.closest(".switch, .story-link, .profile, .sound")) {
     const c = wheel.getBoundingClientRect();
     dial = { cx: c.left, cy: c.top, ang: 0, on: false, dead: parseFloat(getComputedStyle(stage).getPropertyValue("--r")) * .25 || 24 };
   }
@@ -377,7 +391,59 @@ function renderGrid() {
     b.addEventListener("click", () => highlight(i));
     gCells.appendChild(b);
   });
+  placeGridTip();
 }
+/* phones, grid view: where the "Tap for a closer look" note goes.
+   It sits in the middle of the white space between the Wheel/Grid switch and the nine-box grid, on the right.
+   It must never touch the highlighted shoe, so the shoe's real outline is read from its photo (the see-through parts don't count),
+   and if the note or its arrow would come within 8px of it, the note moves up or down by the smallest step that clears it; if nothing clears, it stays hidden */
+const outlines = new Map();   /* photo address -> its outline, as a small grid of filled / empty squares */
+function outlineOf(img) {
+  if (outlines.has(img.src)) return outlines.get(img.src);
+  let o = null;
+  try {
+    const w = 96, h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, solid = new Uint8Array(w * h);
+    for (let k = 0; k < w * h; k++) solid[k] = d[k * 4 + 3] > 20 ? 1 : 0;
+    o = { w, h, solid };
+  } catch (e) {}
+  outlines.set(img.src, o);
+  return o;
+}
+function touchesShoe(o, ir, x0, y0, x1, y1) {   /* does this box (screen position) cover any filled part of the photo shown at ir? */
+  if (!o) return !(x1 < ir.left || x0 > ir.right || y1 < ir.top || y0 > ir.bottom);   /* outline unknown: treat the whole photo as solid */
+  const cx0 = Math.max(0, Math.floor((x0 - ir.left) / ir.width * o.w)), cx1 = Math.min(o.w - 1, Math.floor((x1 - ir.left) / ir.width * o.w));
+  const cy0 = Math.max(0, Math.floor((y0 - ir.top) / ir.height * o.h)), cy1 = Math.min(o.h - 1, Math.floor((y1 - ir.top) / ir.height * o.h));
+  for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) if (o.solid[y * o.w + x]) return true;
+  return false;
+}
+function placeGridTip() {
+  const tip = gTop.querySelector(".g-tip"), img = gTop.querySelector("img"), sw = document.querySelector(".switch");
+  if (!tip || !img) return;
+  if (getComputedStyle(tip).display === "none") return;   /* not a phone */
+  if (!img.complete || !img.naturalWidth) { tip.style.visibility = "hidden"; img.addEventListener("load", placeGridTip, { once: true }); return; }
+  const PAD = 8, o = outlineOf(img), ir = img.getBoundingClientRect(), box = gTop.getBoundingClientRect();
+  const from = sw.getBoundingClientRect().bottom, to = gCells.getBoundingClientRect().top;
+  tip.style.top = "0px";
+  const parts = [tip.firstChild, tip.querySelector("svg")].map(n => {   /* the text and the arrow, measured separately (the arrow reaches further left) */
+    let r; if (n.nodeType === 3) { const rg = document.createRange(); rg.selectNodeContents(tip); rg.setEndBefore(tip.querySelector("svg")); r = rg.getBoundingClientRect(); } else r = n.getBoundingClientRect();
+    return { x0: r.left, x1: r.right, y0: r.top - box.top, y1: r.bottom - box.top };
+  });
+  const h = tip.offsetHeight, mid = (from + to) / 2 - h / 2 - box.top;   /* the ideal place, measured from the top of the highlighted box */
+  const lo = from + 6 - box.top, hi = to - 6 - h - box.top;
+  const clear = top => parts.every(p => !touchesShoe(o, ir, p.x0 - PAD, box.top + top + p.y0 - PAD, p.x1 + PAD, box.top + top + p.y1 + PAD));
+  let best = null;
+  for (let d = 0; best === null && (mid - d >= lo || mid + d <= hi); d += 2) {
+    if (mid - d >= lo && clear(mid - d)) best = mid - d;
+    else if (mid + d <= hi && clear(mid + d)) best = mid + d;
+  }
+  if (best === null) { tip.style.visibility = "hidden"; return; }
+  tip.style.top = best + "px"; tip.style.visibility = "";
+}
+addEventListener("resize", placeGridTip);
+addEventListener("resize", () => setTimeout(placeGridTip, 700));   /* again once the layout has settled */
 function highlight(i) {
   const idx = currentIdx();
   let d = (i - idx + N) % N; if (d > N / 2) d -= N;      /* shortest way round, so the wheel agrees */
@@ -448,9 +514,18 @@ window.addEventListener("click", e => {
   const line = [...box.querySelectorAll(".ld-line span")], big = box.querySelector(".ld-big span");
   const fade = (el, at, dur, out) => timers.push(setTimeout(() => anims.push(el.animate(
     out ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: "ease-in-out", fill: "forwards" })), at));
-  line.forEach((el, k) => fade(el, 300 + k * 380, 350));
-  fade(big, 1500, 450);
-  const T1 = 2900;                                   /* the heading block is gone by here */
+  /* the heading is revealed letter by letter: first the gray line, then, after a short beat, "The Ten" */
+  let tl = 300;
+  [...line, big].forEach(el => {
+    if (el === big) tl += 700;   /* a slight pause after "off-white" */
+    const chars = [...el.textContent];
+    el.textContent = ""; el.style.opacity = 1;
+    chars.forEach(ch => {
+      const s = document.createElement("span"); s.textContent = ch; el.appendChild(s);
+      fade(s, tl, 240); tl += el === big ? 75 : 55;
+    });
+  });
+  const T1 = tl + 1900;                              /* a slight pause on the finished heading (about 1.5s), then it fades; the heading block is gone by here */
   [...line, big].forEach(el => fade(el, T1 - 400, 400, true));
   /* 2: a few words of the story on one screen: line by line, word by word, then a pause to read */
   const factBox = box.querySelector(".ld-fact");

@@ -96,12 +96,28 @@
 @media (max-width: 640px) {
   .g-tip {
     display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none;
-    position: absolute; z-index: 0; top: -4%; right: calc(var(--cw) * -.5);   /* its right edge on the grid's right edge */
+    position: absolute; z-index: 0; top: 0; right: calc(var(--cw) * -.5);   /* its right edge on the grid's right edge; how high it sits is worked out in placeGridTip(): the middle of the white space between the switch and the grid, and never touching the shoe */
     font-family: var(--mono); font-size: 10px; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); text-align: right; white-space: nowrap;
   }
   .g-tip svg { width: 52px; height: auto; overflow: visible; margin-left: -18px; }   /* starts under the text and reaches left, to the shoe */
   .g-top img { z-index: 1; }   /* the shoe stays in front of the note */
 }
+/* sound on / off: one small dashed button in the bottom left corner, level with the name line; phones in the wheel view only (that is where the dial ticks) */
+.sound { display: none; }
+.stage.ring ~ .sound {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center;
+  position: fixed; z-index: 30; left: var(--gl); bottom: calc(var(--bar, 40px) + env(safe-area-inset-bottom, 0px)); transform: translateY(50%);
+  width: 38px; height: 38px; border: 1px dashed var(--ink-soft); background: var(--paper); color: var(--ink);
+  transition: opacity .5s, color .2s;
+}
+.stage.ring ~ .sound svg { width: 16px; height: 16px; }
+.sound .s-off { display: none; }
+.sound[aria-pressed="false"] { color: var(--ink-soft); }
+.sound[aria-pressed="false"] .s-on { display: none; }
+.sound[aria-pressed="false"] .s-off { display: inline; }
+.sound:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.stage.is-loading ~ .sound { opacity: 0; }
+body.mode-grid .stage.ring ~ .sound { display: none; }
 /* the intro ring lands exactly on this ring: same small shoes, and the first one pulled out like the highlighted shoe */
 .stage.ring .ld-ring.settle img:not(:first-child) { --k: var(--ring-k, .48); }
 .stage.ring .ld-ring.settle img:first-child { --ld-lift: var(--ring-lift, 0px); }
