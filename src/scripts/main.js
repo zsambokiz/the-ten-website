@@ -97,8 +97,31 @@ addEventListener("resize", fit);
 addEventListener("resize", () => setTimeout(fit, 650));   /* again once the heading has finished sliding (rotating a tablet moves it) */
 if (document.fonts) document.fonts.ready.then(fit);
 
+/* the tick: a very short, bright click, made in the browser (no sound file). Browsers only allow sound after a touch or a key press, so it is switched on by the first one */
+let actx = null, tickBuf = null;
+function unlockSound() {
+  try {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = new AC();
+      const n = Math.floor(actx.sampleRate * .03), d = (tickBuf = actx.createBuffer(1, n, actx.sampleRate)).getChannelData(0);
+      for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 6);   /* a burst of noise that dies away within 30ms */
+    }
+    if (actx.state !== "running") actx.resume();
+  } catch (e) {}
+}
+["touchstart", "touchend", "pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, unlockSound, { passive: true }));
+function tick() {
+  if (!actx || actx.state !== "running") return;
+  const src = actx.createBufferSource(), band = actx.createBiquadFilter(), vol = actx.createGain();
+  src.buffer = tickBuf; band.type = "bandpass"; band.frequency.value = 2600; band.Q.value = 1.2; vol.gain.value = .5;
+  src.connect(band).connect(vol).connect(actx.destination); src.start();
+}
 /* step grows forever in either direction, so the wheel never "rewinds" */
 let step = 0;
+let dialRot = null;   /* phones: the wheel's angle in degrees while a finger is turning it like a dial (null = resting on a shoe) */
+let lastIdx = null;
 function render() {
   const idx = ((step % N) + N) % N;
   slots.forEach((el, i) => {
@@ -112,7 +135,9 @@ function render() {
     el.style.setProperty("--a", ringMQ.matches ? `${i * STEP}deg` : `${sd * SPREAD}deg`);   /* full ring: every shoe keeps its own tenth of the circle, and the wheel itself turns (below) */
   });
   /* full ring: the whole wheel turns as one piece, so all ten shoes travel together on every turn; the angle never rewinds */
-  wheel.style.rotate = ringMQ.matches ? `${-step * STEP}deg` : "";
+  wheel.style.rotate = ringMQ.matches ? `${dialRot === null ? -step * STEP : dialRot}deg` : "";   /* while a finger is turning the dial, the wheel sits exactly where the finger has put it */
+  if (lastIdx !== null && idx !== lastIdx && ringMQ.matches && mode === "wheel") tick();   /* phones: one tick for every shoe that passes */
+  lastIdx = idx;
   showName(SHOES[idx].name);
   if (typeof showCount === "function") showCount(idx);
 }
@@ -241,16 +266,46 @@ window.addEventListener("wheel", e => { if (mode === "grid" || modal.open || sto
    one shoe once the swipe passes 28px, one more for every further 140px; dragging back turns it back */
 const SWIPE_START = 28, SWIPE_STEP = 140;
 let tx = null, ty = null, swiped = 0;
-window.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = 0; }, { passive: true });
+/* phones (full ring): the ring is a dial, like the click wheel of an old iPod. Put a finger anywhere on it and move it round the centre:
+   the ring turns with the finger, forwards and back, a new shoe is highlighted (with a tick) every tenth of a turn,
+   and on letting go it settles on the nearest shoe */
+let dial = null;   /* { cx, cy: ring centre; ang: the finger's last angle round it; on: the finger has moved far enough to count as a turn, not a tap } */
+const angleAt = (x, y) => Math.atan2(y - dial.cy, x - dial.cx) * 180 / Math.PI;
+function dialMove(x, y) {
+  if (!dial.on) {
+    if (Math.hypot(x - tx, y - ty) < 8) return;
+    dial.on = true; dial.ang = angleAt(x, y); dialRot = -step * STEP;
+    stage.classList.add("is-dialing");
+    return;
+  }
+  const a = angleAt(x, y);
+  if (Math.hypot(x - dial.cx, y - dial.cy) < dial.dead) { dial.ang = a; return; }   /* right at the centre the angle swings wildly, so nothing turns there */
+  let d = a - dial.ang; d -= Math.round(d / 360) * 360;   /* shortest way round */
+  dial.ang = a; dialRot += d;
+  step = Math.round(-dialRot / STEP);
+  render();
+}
+window.addEventListener("touchstart", e => {
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = 0; dial = null;
+  if (ringMQ.matches && mode === "wheel" && !loading && !modal.open && !story.open && e.touches.length === 1 && !e.target.closest(".switch, .story-link, .profile")) {
+    const c = wheel.getBoundingClientRect();
+    dial = { cx: c.left, cy: c.top, ang: 0, on: false, dead: parseFloat(getComputedStyle(stage).getPropertyValue("--r")) * .25 || 24 };
+  }
+}, { passive: true });
 window.addEventListener("touchmove", e => {
   if (ty === null || modal.open || story.open || mode === "grid") return;
   if (e.cancelable) e.preventDefault();
+  if (ringMQ.matches) { if (dial) dialMove(e.touches[0].clientX, e.touches[0].clientY); return; }
   const dx = tx - e.touches[0].clientX, dy = ty - e.touches[0].clientY;
   const d = Math.abs(dx) > Math.abs(dy) ? dx : dy, far = Math.abs(d);
   const want = far < SWIPE_START ? 0 : Math.sign(d) * (1 + Math.floor((far - SWIPE_START) / SWIPE_STEP));
   while (swiped !== want) { const dir = Math.sign(want - swiped); turn(dir); swiped += dir; }
 }, { passive: false });
-const endTouch = () => { tx = ty = null; };
+const endTouch = () => {
+  tx = ty = null;
+  if (dial && dial.on) { stage.classList.remove("is-dialing"); dialRot = null; render(); }   /* let go: the ring glides onto the nearest shoe */
+  dial = null;
+};
 window.addEventListener("touchend", endTouch); window.addEventListener("touchcancel", endTouch);
 
 /* mouse: grab the wheel and drag left or right (drag left = next shoe) */

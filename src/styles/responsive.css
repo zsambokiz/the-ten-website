@@ -73,6 +73,7 @@
 .stage.ring .slot { opacity: 1; visibility: visible; }
 .stage.ring .wheel { transition: rotate .7s cubic-bezier(.22,.8,.25,1); }   /* the ring turns as one piece: all ten shoes move together */
 @media (prefers-reduced-motion: reduce) { .stage.ring .wheel { transition: none; } }
+.stage.ring.is-dialing .wheel { transition: none; }   /* a finger is turning the dial: the ring follows it directly */
 .stage.ring .slot .shoe.drawn { transform: scale(var(--ring-k, .48)); }
 .stage.ring .slot.is-active .shoe.drawn,
 .stage.ring .slot.is-active .hit:hover .shoe.drawn,
