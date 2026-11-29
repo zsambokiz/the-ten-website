@@ -28,7 +28,7 @@ I worked on the project on 28 November 2026, five years to the day after Virgil 
 |---|---|---|
 | What you see | Three shoes on a large arc: the highlighted one and its two neighbours | The whole ring of ten, the highlighted shoe pulled out at the top |
 | How it turns | Scroll, drag, or the arrow keys | Like the click wheel of an old iPod: put a finger on the ring and move it round the centre, forwards or back |
-| Feedback | An orange cursor that names the action ("Drag", "View the details") | A tick for every shoe that passes, with a sound on/off button in the bottom left corner |
+| Feedback | An orange cursor that names the action ("Drag", "View the details") | A tick for every shoe that passes, with a sound on/off button in the bottom right corner |
 | Counter | `1/10` at the top | `1/10` in the middle of the dial |
 
 On a phone a small note with a curly dashed arrow points at the highlighted shoe: "Tap" for a closer look.

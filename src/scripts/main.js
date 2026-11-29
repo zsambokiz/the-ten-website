@@ -116,7 +116,7 @@ function unlockSound() {
   } catch (e) {}
 }
 ["touchstart", "touchend", "pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, unlockSound, { passive: true }));
-/* the sound switch (bottom left on phones): the choice is remembered on this device */
+/* the sound switch (bottom right on phones): the choice is remembered on this device */
 let soundOn = true;
 try { soundOn = localStorage.getItem("ten-sound") !== "off"; } catch (e) {}
 const soundBtn = document.getElementById("sound");
