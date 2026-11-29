@@ -18,7 +18,7 @@ export const REVEALING = "Revealing: cut open by hand with a seam ripper and an 
 export const GHOSTING = "Ghosting: translucent uppers that let you see straight through to the build underneath.";
 /* where the toe tip sits across each photo, as a share of the shoe's length (measured from the cutouts).
    The photos are turned 90deg, so this becomes a sideways shift that puts every toe on the centre line, above the name */
-export const TOE = { aj1: .2068, blazer: .2051, af1: .1334, am97: .109, zoom: .0152, chuck: .1521, am90: .1387, hyper: .1689, presto: .082, vapor: .1172 };
+export const TOE = { aj1: .2068, blazer: .2051, af1: .1334, am97: .109, zoom: .047, chuck: .1521, am90: .1387, hyper: .1689, presto: .082, vapor: .1172 };
 export const toeOf = s => TOE[(s.src || "").split("/").pop().replace(".webp", "")] || 0;
 
 /* official numbering of The Ten */
