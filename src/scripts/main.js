@@ -247,7 +247,6 @@ function openModal(i) {
   pr.style.animation = "none"; void pr.offsetWidth; pr.style.animation = "";
   document.getElementById("m-num").textContent = `${String(numOf(s) || i + 1).padStart(2, "0")} / 10  ·  c. 2017`;
   document.getElementById("m-name").textContent = `"${s.name}"`;
-  document.getElementById("m-group").textContent = `"${s.group}"`;
   document.getElementById("m-note").textContent =
     (s.note ? s.note + " " : "") + (s.group === "Revealing" ? REVEALING : GHOSTING);
   modal.showModal();

@@ -52,7 +52,7 @@ dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
 .m-num { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .m-name {
   margin: 0; font-family: var(--helvetica); font-weight: 700; text-transform: uppercase; letter-spacing: -.03em;
-  font-size: clamp(40px, 5.6vw, 96px); line-height: .9; text-wrap: balance;
+  font-size: clamp(36px, 5.04vw, 86px); line-height: .9; text-wrap: balance;
 }
 .m-group { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .m-note { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.55; font-stretch: 100%; }
