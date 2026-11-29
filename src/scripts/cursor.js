@@ -23,7 +23,8 @@ import { inDragZone } from "./main.js";
     if (t.closest(".m-thumbs button")) return "Show";
     if (t.closest("dialog")) return null;
     if (t.closest(".story-link")) return "Read";
-    if (t.closest(".switch button")) return t.closest(".switch button").dataset.mode === "grid" ? "Grid" : "Wheel";
+    if (t.closest(".switch button")) { const d = t.closest(".switch button").dataset; return d.theme ? (d.theme === "dark" ? "Dark" : "Light") : d.mode === "grid" ? "Grid" : "Wheel"; }
+    if (t.closest(".now-name")) return "View the details";
     if (t.closest(".profile")) return "Virgil";
     if (t.closest(".g-top")) return "View the details";
     if (t.closest(".g-cell")) return "View";

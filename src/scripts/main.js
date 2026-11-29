@@ -35,6 +35,7 @@ const slots = SHOES.map((s, i) => {
     </button>`;
   el.querySelector(".hit").addEventListener("click", () => {
     if (el.classList.contains("is-active")) openModal(i);
+    else if (ringMQ.matches) turnTo(i);   /* phones (full ring): tapping any other shoe turns the dial until that shoe is the highlighted one */
   });
   wheel.appendChild(el);
   return el;
@@ -42,9 +43,13 @@ const slots = SHOES.map((s, i) => {
 
 const now = document.createElement("div");
 now.className = "now";
-now.innerHTML = `<button type="button" class="now-arrow" data-dir="-1" aria-label="Previous shoe">←</button><span aria-live="polite"></span><button type="button" class="now-arrow" data-dir="1" aria-label="Next shoe">→</button>`;
+now.innerHTML = `<button type="button" class="now-arrow" data-dir="-1" aria-label="Previous shoe">←</button><span class="now-name" role="button" tabindex="0" aria-live="polite"></span><button type="button" class="now-arrow" data-dir="1" aria-label="Next shoe">→</button>`;
 stage.appendChild(now);
-const nowName = now.querySelector("span");
+const nowName = now.querySelector(".now-name");
+/* the name under the wheel opens the highlighted shoe's details, like the shoe itself */
+nowName.addEventListener("pointerdown", e => e.stopPropagation());   /* not a wheel drag */
+nowName.addEventListener("click", e => { e.stopPropagation(); if (!loading) openModal(currentIdx()); });
+nowName.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openModal(currentIdx()); } });
 now.querySelectorAll(".now-arrow").forEach(b => {
   b.addEventListener("pointerdown", e => e.stopPropagation());   /* not a wheel drag */
   b.addEventListener("click", e => { e.stopPropagation(); turn(+b.dataset.dir); });
@@ -179,6 +184,14 @@ function render() {
   if (typeof showCount === "function") showCount(idx);
 }
 function turn(dir) { if (modal.open || story.open || loading) return; step += dir; render(); }
+/* turn the shortest way round until shoe i is highlighted; one tick for every shoe that passes the top */
+function turnTo(i) {
+  if (modal.open || story.open || loading) return;
+  const idx = ((step % N) + N) % N, d = ((i - idx + N + N / 2) % N) - N / 2;
+  if (!d) return;
+  step += d; render();   /* render() ticks once */
+  for (let k = 1; k < Math.abs(d); k++) setTimeout(tick, k * 70);
+}
 /* counter at the top centre: 1/10, 2/10 ... follows the wheel (display only, not clickable) */
 const count = document.createElement("div");
 count.className = "count"; count.setAttribute("role", "status");
