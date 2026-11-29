@@ -48,11 +48,18 @@ dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
   position: relative; overflow-y: auto;
   display: flex; flex-direction: column; justify-content: flex-end; gap: 20px;
   padding: 72px 4vw 5vh;
+  container-type: inline-size;   /* the title is sized from this column's width */
 }
 .m-num { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .m-name {
   margin: 0; font-family: var(--helvetica); font-weight: 700; text-transform: uppercase; letter-spacing: -.03em;
-  font-size: clamp(36px, 5.04vw, 86px); line-height: .9; text-wrap: balance;
+  font-size: clamp(40px, 5.6vw, 96px); line-height: .9; text-wrap: balance;
+}
+/* desktop and landscape tablets only (the two-column layout). Names with a very long word ("VAPORMAX", HYPERDUNK", ~6.5em wide
+   with the quote) get the class is-long from main.js and shrink to fit the text column */
+@media (min-width: 1025px), (min-width: 801px) and (orientation: landscape) {
+  #modal .m-inner { grid-template-columns: minmax(0, 1.17fr) minmax(0, 1.1fr); }   /* shoe pop-up: photo 10% narrower, text 10% wider; the price tag follows the divider */
+  #modal .m-name.is-long { font-size: min(clamp(40px, 5.6vw, 96px), 14cqi); }
 }
 .m-group { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .m-note { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.55; font-stretch: 100%; }
@@ -91,7 +98,9 @@ dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
 }
 .price .zip { display: block; width: 42px; height: 84px; margin: 0 auto -26px; overflow: visible; position: relative; z-index: 1; }   /* back strand, behind the tag */
 .price .zip-front { position: absolute; left: 50%; top: 0; transform: translateX(-50%); margin: 0; z-index: 3; pointer-events: none; }   /* front strand, head and tail */
-.price .pin { position: absolute; left: 50%; top: -22px; width: 40px; height: 40px; margin-left: -20px; z-index: 4; overflow: visible; pointer-events: none; }   /* pinned through the strap's head; the tag swings from here */
+.price .pin { position: absolute; left: 50%; top: -22px; width: 40px; height: 40px; margin-left: -20px; z-index: 4; overflow: visible; pointer-events: none;
+  transform-origin: 20px 22px; animation: pin-still 1.6s cubic-bezier(.3,.7,.3,1) both; }   /* pinned through the strap's head; the tag swings from here.
+  It turns back by exactly the tag's swing, around the same pivot (the top centre of .price), so the pin itself stays still */
 .ptag {
   position: relative; box-sizing: border-box; z-index: 2;
   padding: 30px 12px 13px; background: var(--tie); color: #fff;   /* price mark in the brand orange of the zip tie */
@@ -110,5 +119,8 @@ dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
 @keyframes swing {
   0% { transform: rotate(12deg); } 35% { transform: rotate(-7deg); } 65% { transform: rotate(3deg); } 100% { transform: rotate(-3deg); }
 }
+@keyframes pin-still {   /* the swing reversed */
+  0% { transform: rotate(-12deg); } 35% { transform: rotate(7deg); } 65% { transform: rotate(-3deg); } 100% { transform: rotate(3deg); }
+}
 @media (max-width: 800px) { .price { left: 50%; top: 28px; zoom: .72; } }   /* phones have no vertical divider: stay centered */   /* phones: smaller, so the shoe stays visible */
-@media (prefers-reduced-motion: reduce) { .price { animation: none; transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .price { animation: none; transform: rotate(-3deg); } .price .pin { animation: none; transform: rotate(3deg); } }

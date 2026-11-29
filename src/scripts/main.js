@@ -243,10 +243,12 @@ function openModal(i) {
     setMain(b.dataset.src);
   }));
   document.getElementById("m-price").textContent = s.price ? "$" + s.price : "-";
-  const pr = document.querySelector(".price");           /* restart the swing each time */
-  pr.style.animation = "none"; void pr.offsetWidth; pr.style.animation = "";
+  const pr = document.querySelector(".price"), pin = pr.querySelector(".pin");   /* restart the swing each time, and the pin's counter-turn with it */
+  pr.style.animation = pin.style.animation = "none"; void pr.offsetWidth; pr.style.animation = pin.style.animation = "";
   document.getElementById("m-num").textContent = `${String(numOf(s) || i + 1).padStart(2, "0")} / 10  ·  c. 2017`;
-  document.getElementById("m-name").textContent = `"${s.name}"`;
+  const nameEl = document.getElementById("m-name");
+  nameEl.textContent = `"${s.name}"`;
+  nameEl.classList.toggle("is-long", Math.max(...s.name.split(" ").map(w => w.length)) > 7);   /* VaporMax, Hyperdunk */
   document.getElementById("m-note").textContent =
     (s.note ? s.note + " " : "") + (s.group === "Revealing" ? REVEALING : GHOSTING);
   modal.showModal();
