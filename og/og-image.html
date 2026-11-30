@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Source of public/og-image.png, the 1200x630 link preview for social media.
+     Re-render after a change: see og/README.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "FreeSans Web"; src: url("../public/fonts/FreeSans.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "FreeSans Web"; src: url("../public/fonts/FreeSansBold.woff2") format("woff2"); font-weight: 700; }
+  :root { --paper: #f5f3ee; --ink: #2b2a28; --ink-soft: #77746e; --gray: #8f8b84; --circle: #c6c1b8; --font: "Helvetica Neue", Helvetica, "FreeSans Web", Arial, sans-serif; }
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: var(--paper); color: var(--ink); font-family: var(--font); }
+
+  /* left: the heading, as on the site */
+  .text { position: absolute; left: 64px; top: 0; bottom: 0; width: 540px; display: flex; flex-direction: column; justify-content: center; }
+  .l1 { font-weight: 700; font-size: 40px; letter-spacing: -.02em; color: var(--gray); line-height: 1; }
+  .x { font-weight: 400; }
+  .ff { font-style: normal; margin-left: .05em; }
+  .l2 { margin-top: 6px; font-weight: 700; font-size: 108px; line-height: .86; letter-spacing: -.04em; text-transform: uppercase; white-space: nowrap;
+        -webkit-text-stroke: .028em currentColor; paint-order: stroke fill; }
+  .q { font-weight: 400; -webkit-text-stroke: 0; }
+  .sub { margin-top: 30px; font-size: 21px; line-height: 1.4; color: var(--ink); max-width: 30ch; }
+  .tag { position: absolute; left: 64px; bottom: 44px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+
+  /* right: the whole dial, the ten shoes toes out, like the site's ring */
+  .dial { position: absolute; left: 918px; top: 315px; width: 0; height: 0; --len: 150px; --r: 142px; }
+  .dial::before { content: ""; position: absolute; width: calc(var(--r) * 2); height: calc(var(--r) * 2); left: calc(var(--r) * -1); top: calc(var(--r) * -1);
+                  border: 1.5px dashed var(--circle); border-radius: 50%; box-sizing: border-box; }
+  .slot { position: absolute; left: 0; top: 0; width: 0; height: 0;
+          transform: translate(calc(sin(var(--a)) * var(--r)), calc(cos(var(--a)) * var(--r) * -1)) rotate(var(--a)); }
+  .slot img { position: absolute; left: 0; top: 0; width: var(--len); height: auto;
+              transform: translate(calc(-50% + var(--toe) * var(--len)), -50%) rotate(90deg);
+              filter: drop-shadow(7px 5px 6px rgba(43, 42, 40, .18)); }
+  .count { position: absolute; left: 918px; top: 315px; transform: translate(-50%, -50%); font-size: 15px; letter-spacing: .08em; color: var(--ink-soft); }
+  .count b { color: var(--ink); font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <div class="l1">nike <span class="x">×</span> of<i class="ff">f</i>-white</div>
+    <div class="l2"><span class="q">"</span>The&nbsp;Ten<span class="q">"</span></div>
+    <div class="sub">An interactive design study of Virgil Abloh's 2017 collaboration: ten shoes on a dial.</div>
+  </div>
+  <div class="tag">"Concept" · not affiliated with Nike or Off-White</div>
+
+  <div class="dial">
+    <!-- the same order and toe offsets as src/data/shoes.js -->
+    <div class="slot" style="--a: 0deg"><img src="../public/images/shoes/aj1.webp" style="--toe: .2068"></div>
+    <div class="slot" style="--a: 36deg"><img src="../public/images/shoes/blazer.webp" style="--toe: .2051"></div>
+    <div class="slot" style="--a: 72deg"><img src="../public/images/shoes/af1.webp" style="--toe: .1334"></div>
+    <div class="slot" style="--a: 108deg"><img src="../public/images/shoes/am97.webp" style="--toe: .109"></div>
+    <div class="slot" style="--a: 144deg"><img src="../public/images/shoes/zoom.webp" style="--toe: .047"></div>
+    <div class="slot" style="--a: 180deg"><img src="../public/images/shoes/chuck.webp" style="--toe: .1521"></div>
+    <div class="slot" style="--a: 216deg"><img src="../public/images/shoes/am90.webp" style="--toe: .1387"></div>
+    <div class="slot" style="--a: 252deg"><img src="../public/images/shoes/hyper.webp" style="--toe: .1689"></div>
+    <div class="slot" style="--a: 288deg"><img src="../public/images/shoes/presto.webp" style="--toe: .082"></div>
+    <div class="slot" style="--a: 324deg"><img src="../public/images/shoes/vapor.webp" style="--toe: .1172"></div>
+  </div>
+  <div class="count"><b>1</b> / 10</div>
+</body>
+</html>
