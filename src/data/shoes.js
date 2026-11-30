@@ -45,6 +45,9 @@ export const SHOES = [
 export const STORY_CARDS = [
   { src: "images/story/virgil-columbia-blazer.jpg", alt: "Virgil Abloh with an Off-White Nike Blazer on the table in front of him, Columbia GSAPP, 2017", cap: "With an Off-White Blazer · Columbia GSAPP, New York, Feb 2017 · Photo: GSAPPstudent · CC BY-SA 4.0" },
   { src: "images/story/virgil-columbia-talk.jpg", alt: "Virgil Abloh lecturing at Columbia GSAPP, 2017", cap: "Lecturing on design · Columbia GSAPP, New York, Feb 2017 · Photo: GSAPPstudent · CC BY-SA 4.0" },
+  { src: "images/story/nike-workshop.jpg", alt: "Virgil Abloh seen from above, working on a sneaker at a table covered with shoes, markers and loose Swooshes", cap: "Working on the shoes · \"The Ten\", 2017 · Photo: Nike" },
+  { src: "images/story/nike-markers.jpg", alt: "A hand holding a bunch of paint markers, next to a black shoelace with orange tips", cap: "Markers and \"SHOELACES\" · \"The Ten\", 2017 · Photo: Nike" },
+  { src: "images/story/nike-portrait.jpg", alt: "Portrait of Virgil Abloh in a white T-shirt with a hand-drawn Swoosh and the word LOGO in quotation marks", cap: "Virgil Abloh, \"LOGO\" T-shirt · \"The Ten\", 2017 · Photo: Nike" },
   { src: "images/story/virgil-paris.jpg", alt: "Virgil Abloh at Paris Fashion Week, 2019", cap: "Paris Fashion Week, March 2019 · Photo: Myles Kalus Anak Jihem · CC BY-SA 4.0" },
   { src: "images/story/maybach.jpg", alt: "The Mercedes-Maybach S-Class designed by Virgil Abloh", cap: "Mercedes-Maybach S-Class by Virgil Abloh, finished after his death · Photo: Tokumeigakarinoaoshima · CC BY-SA 4.0" }
 ];

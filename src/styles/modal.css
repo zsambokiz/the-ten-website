@@ -63,14 +63,12 @@ dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
 }
 .m-group { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .m-note { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.55; font-stretch: 100%; }
-/* end of the shoe details: Nike's announcement, in a new tab */
+/* under the text of the story pop-up: Nike's announcement, in a new tab */
 .m-more {
   align-self: flex-start; flex: none; padding: 4px 0; color: var(--ink);
   font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
 }
-.m-more span { display: inline-block; color: var(--tie); transition: transform .2s; }
-.m-more:hover span, .m-more:focus-visible span { transform: translate(2px, -2px); }
 .m-more:focus-visible { outline: 2px solid var(--tie); outline-offset: 4px; }
 .m-close {
   all: unset; box-sizing: border-box; cursor: pointer;

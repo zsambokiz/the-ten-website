@@ -109,7 +109,7 @@ Designed by Zoltan and built iteratively with Claude, from the first wheel sketc
 ## Credits
 
 - Concept reference: Sotheby's, Oliver Vonderahe, on Nike × Off-White "The Ten" (9 March 2023).
-- Photos of Virgil Abloh are from Wikimedia Commons under CC BY-SA. Each photographer is credited on the page.
+- Photos of Virgil Abloh are from Wikimedia Commons under CC BY-SA, except the three `nike-*.jpg` story photos, which are from Nike's announcement of The Ten (© Nike, not CC-licensed). Each source is credited on the page.
 - Shoe product photos are from retailer product pages and are used here for study purposes only.
 
 ## Disclaimer
