@@ -7,11 +7,11 @@
 .ld-word {
   position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
   text-align: center; line-height: 1.05;   /* no clipping here: on phones the story lines wrap and stand taller than the heading block */
-  font-family: var(--helvetica); font-weight: 700; letter-spacing: -.1em;
+  font-family: var(--helvetica); font-weight: 700; letter-spacing: -.04em;
   font-size: clamp(28px, 4.2vw, 60px); color: var(--ink);   /* smaller brand words */
 }
 .ld-word span { display: inline-block; opacity: 0; }
-.ld-line { font-size: clamp(22px, 3.2vw, 46px); letter-spacing: -.06em; color: var(--gray); line-height: 1.1; }   /* like the hero's gray top line */
+.ld-line { font-size: clamp(22px, 3.2vw, 46px); letter-spacing: -.02em; color: var(--gray); line-height: 1.1; }   /* like the hero's gray top line */
 .ld-line .x { font-weight: 400; }
 .ld-big { font-size: clamp(44px, 8vw, 115px); text-transform: uppercase; line-height: .9; margin-top: .08em; }
 .ld-fact { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); font-weight: 400; letter-spacing: 0; font-size: clamp(16px, 2vw, 29px); line-height: 1.35; }

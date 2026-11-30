@@ -81,9 +81,10 @@ const themeSwitch = document.querySelector(".switch.theme");
 function fit() {
   const H = stage.clientHeight, W = stage.clientWidth;
   const headBottom = headLine2.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
-  const gap = Math.max(40, Math.min(H, 900) * .07), nameRoom = 64;   /* breathing room under the heading; stops growing past a 900px-tall screen */
+  const k = Math.max(1, Math.min(W / 1440, H / 900));   /* past 1440x900 the composition scales up as one (CSS uses the same rule) */
+  const gap = Math.max(40, Math.min(H, 900 * k) * .07), nameRoom = 64;   /* breathing room under the heading */
   let len = H - headBottom - gap - nameRoom;
-  len = Math.max(160, Math.min(len, 400, W * .85));   /* on narrow screens the width limits it; stops at its 1440px-screen size */
+  len = Math.max(160, Math.min(len, 400 * k, W * .85));   /* on narrow screens the width limits it; past 1440x900 it grows with the screen */
   let rise = nameRoom + len / 2;
   if (tallScreen.matches) {   /* tablets in portrait: a bigger shoe, centred in the space between the heading and the name line */
     const avail = H - headBottom - nameRoom;
@@ -638,8 +639,9 @@ window.addEventListener("click", e => {
     if (el === big) tl += 700;   /* a slight pause after "off-white" */
     const chars = [...el.textContent];
     el.textContent = ""; el.style.opacity = 1;
-    chars.forEach(ch => {
+    chars.forEach((ch, i) => {
       const s = document.createElement("span"); s.textContent = ch; el.appendChild(s);
+      if (ch === "f" && chars[i - 1] === "f") s.className = "ff";   /* keep the two f's of "off-white" apart, as in the hero */
       fade(s, tl, 240); tl += el === big ? 75 : 55;
     });
   });

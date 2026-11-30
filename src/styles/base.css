@@ -58,24 +58,26 @@ body {
 /* the heading */
 .headline {
   position: absolute; z-index: 2;
-  top: calc(max(22vh, 100vh - 702px) + env(safe-area-inset-top, 0px));   /* on screens taller than 900px it keeps its 1440x900 distance above the wheel, so the composition holds together */
+  top: calc(max(22vh, 100vh - max(702px, min(78vh, 48.75vw))) + env(safe-area-inset-top, 0px));   /* bottom-anchored: it keeps its 1440x900 distance above the wheel, scaled with the wheel on bigger screens, so the composition holds together */
   left: 0; right: 0;
   margin: 0; text-align: center;
   font-family: var(--helvetica);
   font-weight: 700;
-  text-transform: uppercase; line-height: .86; letter-spacing: -.1em;   /* tight tracking (-10%) */
+  text-transform: uppercase; line-height: .86; letter-spacing: -.04em;   /* tight tracking, loose enough that no letters touch, even with the heavier stroke on phones */
   padding-left: var(--gl); padding-right: var(--gr);
   pointer-events: none;
 }
-.headline .l1 { display: block; font-size: clamp(18px, 3.15vw, 44px); letter-spacing: -.06em; color: var(--gray); text-transform: none; }  /* gray, lowercase top line for hierarchy */
-.headline .l2 { display: block; font-size: clamp(36px, 7.8vw, 112px); }   /* about 15% smaller again; both lines stop growing at 44px / 112px (a 1440px screen) */
+.headline .l1 { display: block; font-size: clamp(18px, 3.15vw, max(44px, 4.9vh)); letter-spacing: -.02em; color: var(--gray); text-transform: none; }  /* gray, lowercase top line for hierarchy */
+.headline .l2 { display: block; font-size: clamp(36px, 7.8vw, max(112px, 12.4vh)); }   /* past 1440x900 both lines keep growing with the screen (limited by width and height), in step with the wheel */
 .headline .x, .headline .q { font-weight: 400; }
+/* the two f's of "off-white" would join at the crossbar: a hair of space keeps them apart (no heading has touching letters) */
+.ff { font-style: normal; margin-left: .05em; }
 
 
 /* Virgil: round profile image above the heading; hover or focus opens the big portrait */
 .profile {
   position: absolute; z-index: 12;   /* the portrait pops above the shoes */ left: 50%;
-  top: calc(max(22vh, 100vh - 702px) - 92px + env(safe-area-inset-top, 0px));
+  top: calc(max(22vh, 100vh - max(702px, min(78vh, 48.75vw))) - 92px + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center;
 }
@@ -121,3 +123,5 @@ body {
    thickens the letters without a second font (Zoltan). The quote marks stay regular */
 .headline .l2, .ld-big, .m-name { -webkit-text-stroke: var(--xb, .028em) currentColor; paint-order: stroke fill; }
 .headline .l2 .q, .ld-big .q { -webkit-text-stroke: 0; }
+/* phones: at small sizes the outline eats more of the gap, so "THE TEN" gets a little more room */
+@media (max-width: 640px) { .headline { letter-spacing: -.02em; } .ld-word { letter-spacing: -.02em; } }

@@ -1,9 +1,9 @@
 /* ---------- the wheel ---------- */
 .stage {
-  --r: min(720px, 45vw);               /* wheel radius: circle at most 1440px and 90% of the screen wide */
+  --r: min(45vw, max(720px, 80vh));   /* wheel radius: 90% of the screen wide; past 1440x900 it grows with the screen height too, so the whole composition scales up as one */
   --rise: calc(var(--slot-h) * 1.03 + 50px);  /* highlighted shoe's centre above the screen bottom (room for the name) */
   --drop: calc(var(--r) - var(--rise)); /* how far the wheel centre sits below the screen */
-  --slot-w: min(11vw, 18vh, 158px);   /* stops growing past a 1440px screen */
+  --slot-w: min(11vw, 18vh);   /* grows with the screen, limited by its height so wide screens keep the 1440x900 proportions */
   --slot-h: calc(var(--slot-w) * 1.45);
 }
 .wheel {

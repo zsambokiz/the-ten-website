@@ -232,7 +232,8 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
    Hover or keyboard focus slides the label out to the right of the box (no orange cursor label on these). On screens wider than 1440px the corner items stay at the
    edges of a centred 1440px area instead of running out to the window edges */
 @media (min-width: 641px) {
-  :root { --cl: calc(max(0px, (100vw - 1440px) / 2) + var(--gl)); --cr: calc(max(0px, (100vw - 1440px) / 2) + var(--gr)); }
+  :root { --area: max(1440px, min(100vw, 160vh));   /* 1440px, or wider on big screens, in step with the wheel */
+    --cl: calc(max(0px, (100vw - var(--area)) / 2) + var(--gl)); --cr: calc(max(0px, (100vw - var(--area)) / 2) + var(--gr)); }
   /* the "i" box, fourth in the column; the hint opens under it on hover, click or keyboard focus */
   .info-btn {
     all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center;
