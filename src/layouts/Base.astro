@@ -36,6 +36,8 @@ const imageAlt = 'Nike x Off-White "The Ten": the ten shoes on a dial. A concept
     <script is:inline>try { const t = localStorage.getItem("ten-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Vercel Web Analytics (cookie-free visitor counts; see the Analytics tab of the Vercel project). Only in the built site: the script exists on Vercel, not on the local dev server -->
+    {import.meta.env.PROD && <script is:inline defer src="/_vercel/insights/script.js"></script>}
   </head>
   <body>
     <slot />
