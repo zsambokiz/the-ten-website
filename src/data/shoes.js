@@ -18,26 +18,27 @@ export const REVEALING = "Revealing: cut open by hand with a seam ripper and an 
 export const GHOSTING = "Ghosting: translucent uppers that let you see straight through to the build underneath.";
 /* where the toe tip sits across each photo, as a share of the shoe's length (measured from the cutouts).
    The photos are turned 90deg, so this becomes a sideways shift that puts every toe on the centre line, above the name */
-export const TOE = { aj1: .2068, blazer: .2051, af1: .1334, am97: .109, zoom: .047, chuck: .1521, am90: .1387, hyper: .1689, presto: .082, vapor: .1172 };
+export const TOE = { aj1: .2068, blazer: .2051, af1: .1334, am97: .109, zoom: .047, chuck: .1771, am90: .1387, hyper: .1689, presto: .082, vapor: .1172 };
 export const toeOf = s => TOE[(s.src || "").split("/").pop().replace(".webp", "")] || 0;
 
-/* official numbering of The Ten */
-export const NUM = { aj1: 1, presto: 2, am90: 3, af1: 4, vapor: 5, hyper: 6, zoom: 7, chuck: 8, blazer: 9, am97: 10 };
+/* numbered in the order Nike's announcement lists them (21 Aug 2017): the five Revealing, then the five Ghosting. The article itself
+   prints no numbers. SHOES below is in the same order, so the 1/10 counter and these numbers always match */
+export const NUM = { aj1: 1, am90: 2, presto: 3, vapor: 4, blazer: 5, chuck: 6, zoom: 7, af1: 8, hyper: 9, am97: 10 };
 export const numOf = sh => NUM[(sh.src || "").split("/").pop().split(".")[0]] || 0;
 export const SHOES = [
   { name: "Air Jordan 1",    group: "Revealing", src: "images/shoes/aj1.webp", price: 190,
     note: "The first Air Jordan of The Ten. Intentional zip tie, exposed foam, sans-serif text in quotation marks and a deconstructed floating Swoosh." },
-  { name: "Blazer Mid",      group: "Revealing", src: "images/shoes/blazer.webp", price: 130,
-    note: "First taken apart in The Ten in 2017. It came back the following year as the \"All Hallows Eve\" pair with an oversized orange Swoosh." },
-  { name: "Air Force 1 Low", group: "Ghosting",  src: "images/shoes/af1.webp", price: 170 },
-  { name: "Air Max 97",      group: "Ghosting",  src: "images/shoes/am97.webp", price: 160 },
-  { name: "Zoom Fly SP",     group: "Ghosting",  src: "images/shoes/zoom.webp", price: 170 },
-  { name: "Chuck Taylor",    group: "Ghosting",  src: "images/shoes/chuck.webp", price: 130 },
   { name: "Air Max 90",      group: "Revealing", src: "images/shoes/am90.webp", price: 160 },
-  { name: "React Hyperdunk", group: "Ghosting",  src: "images/shoes/hyper.webp", price: 200 },
   { name: "Air Presto",      group: "Revealing", src: "images/shoes/presto.webp", price: 160,
     note: "Heel strap, aged caging, a tonal stitched-on Swoosh, a red zip tie, and \"AIR\" and \"SHOELACES\" printed on the shoe." },
-  { name: "Air VaporMax",    group: "Revealing", src: "images/shoes/vapor.webp", price: 250 }
+  { name: "Air VaporMax",    group: "Revealing", src: "images/shoes/vapor.webp", price: 250 },
+  { name: "Blazer Mid",      group: "Revealing", src: "images/shoes/blazer.webp", price: 130,
+    note: "First taken apart in The Ten in 2017. It came back the following year as the \"All Hallows Eve\" pair with an oversized orange Swoosh." },
+  { name: "Chuck Taylor",    group: "Ghosting",  src: "images/shoes/chuck.webp", price: 130 },
+  { name: "Zoom Fly SP",     group: "Ghosting",  src: "images/shoes/zoom.webp", price: 170 },
+  { name: "Air Force 1 Low", group: "Ghosting",  src: "images/shoes/af1.webp", price: 170 },
+  { name: "React Hyperdunk", group: "Ghosting",  src: "images/shoes/hyper.webp", price: 200 },
+  { name: "Air Max 97",      group: "Ghosting",  src: "images/shoes/am97.webp", price: 160 }
 ];
 
 /* photo cards in the story pop-up */

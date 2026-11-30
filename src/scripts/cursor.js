@@ -17,6 +17,7 @@ import { inDragZone } from "./main.js";
   function labelFor(t) {
     if (!t || !t.closest) return null;
     if (t.closest(".m-close")) return "Close";
+    if (t.closest(".m-more")) return "Read";
     if (t.closest("#s-cards")) return "Drag";
     if (t.closest("#s-prev")) return "Back";
     if (t.closest("#s-next")) return "Next";
