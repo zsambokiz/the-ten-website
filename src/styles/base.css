@@ -116,3 +116,8 @@ body {
   .pop { width: min(300px, 80vw); }
 }
 @media (prefers-reduced-motion: reduce) { .avatar, .pop { transition: none; } }
+
+/* extra-bold "THE TEN" and pop-up shoe names: Helvetica Neue stops at Bold (700) on macOS, so a thin outline in the text colour
+   thickens the letters without a second font (Zoltan). The quote marks stay regular */
+.headline .l2, .ld-big, .m-name { -webkit-text-stroke: var(--xb, .028em) currentColor; paint-order: stroke fill; }
+.headline .l2 .q, .ld-big .q { -webkit-text-stroke: 0; }
