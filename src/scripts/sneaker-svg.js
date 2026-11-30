@@ -9,7 +9,7 @@ export function sneakerSVG(sp) {
   const ghost = sp.group === "Ghosting";
   const up = [];
   const st = 'fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"';
-  const mono = 'font-family="JetBrains Mono, ui-monospace, monospace" fill="currentColor" stroke="none"';
+  const mono = 'font-family="Helvetica Neue, Helvetica, FreeSans Web, Arial, sans-serif" fill="currentColor" stroke="none"';
 
   /* sole */
   if (sp.soleType === "vapor") {

@@ -43,7 +43,7 @@ const slots = SHOES.map((s, i) => {
 
 const now = document.createElement("div");
 now.className = "now";
-now.innerHTML = `<button type="button" class="now-arrow" data-dir="-1" aria-label="Previous shoe">←</button><span class="now-name" role="button" tabindex="0" aria-live="polite"></span><button type="button" class="now-arrow" data-dir="1" aria-label="Next shoe">→</button>`;
+now.innerHTML = `<button type="button" class="now-arrow" data-dir="-1" aria-label="Previous shoe">←</button><span class="now-name" role="button" tabindex="0" aria-live="polite"><i class="zt"><i class="zt-in"></i></i></span><button type="button" class="now-arrow" data-dir="1" aria-label="Next shoe">→</button>`;
 stage.appendChild(now);
 const nowName = now.querySelector(".now-name");
 /* the name under the wheel opens the highlighted shoe's details, like the shoe itself */
@@ -54,14 +54,25 @@ now.querySelectorAll(".now-arrow").forEach(b => {
   b.addEventListener("pointerdown", e => e.stopPropagation());   /* not a wheel drag */
   b.addEventListener("click", e => { e.stopPropagation(); turn(+b.dataset.dir); });
 });
+let nameTimer = 0;
 function showName(name) {
   const t = `"${name}"`;
-  if (nowName.textContent === t) return;
-  now.classList.remove("in");
-  nowName.textContent = t;
-  void now.offsetWidth;            /* restart the rise */
-  now.classList.add("in");
+  const txt = nowName.querySelector(".zt-in");
+  if (txt.textContent === t) return;
+  const put = () => {
+    txt.textContent = t;
+    nowName.style.setProperty("--zw", (nowName.querySelector(".zt").offsetLeft + txt.offsetWidth) + "px");   /* head + the new name: the full zip tie */
+    now.classList.add("in");          /* 0 to 100% */
+  };
+  clearTimeout(nameTimer);
+  if (!txt.textContent) { put(); return; }
+  now.classList.remove("in");         /* 100% to 0 first */
+  nameTimer = setTimeout(put, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300);
 }
+addEventListener("resize", () => {     /* the label's font size changes with the screen: re-measure */
+  const txt = nowName.querySelector(".zt-in");
+  if (txt.textContent) nowName.style.setProperty("--zw", (nowName.querySelector(".zt").offsetLeft + txt.offsetWidth) + "px");
+});
 
 /* fit: the upright highlighted shoe gets all the height between the heading and the name line */
 const headLine2 = document.querySelector(".headline .l2");
@@ -350,7 +361,7 @@ modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 let acc = 0, locked = false;
 const THRESHOLD = 40, LOCK_MS = 420;
 function feed(delta) {
-  if (locked) return;
+  if (locked || loading) return;   /* scrolling during the intro does nothing, and is not saved up for afterwards */
   acc += delta;
   if (Math.abs(acc) >= THRESHOLD) {
     turn(Math.sign(acc));
@@ -646,6 +657,9 @@ window.addEventListener("click", e => {
   });
   const T2 = tw + 1900;                              /* hold the finished screen, then let it go */
   timers.push(setTimeout(() => anims.push(factBox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "ease-in-out", fill: "forwards" })), T2));
+  /* the skip hint goes with the story text, before the ring of shoes starts turning (Zoltan) */
+  const skipHint = box.querySelector(".ld-skip");
+  timers.push(setTimeout(() => anims.push(skipHint.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: "ease-in-out", fill: "forwards" })), T2));
 
   /* 4–9: ring appears, spins 0 → 44 → 180 → 235, grows, then drops into the wheel */
   const t0 = T2 + 550;
@@ -679,10 +693,10 @@ window.addEventListener("click", e => {
     }).catch(() => {});
   }, t0 - 100));   /* ring fades in just as off-white has gone, no overlap */
 
-  /* a click, key or scroll skips straight to the hero; on a touch screen only a tap does, so the start of a swipe can't end the intro by accident */
+  /* a click or key skips straight to the hero; on a touch screen only a tap does, so the start of a swipe can't end the intro by accident.
+     Scrolling (mouse wheel, touchpad) never skips it (Zoltan) */
   window.addEventListener("pointerdown", e => { if (loading && e.pointerType === "mouse") finish(); }, { passive: true });
-  ["keydown", "wheel"].forEach(ev =>
-    window.addEventListener(ev, () => { if (loading) finish(); }, { once: true, passive: true }));
+  window.addEventListener("keydown", () => { if (loading) finish(); }, { once: true, passive: true });
   let tap = null;
   window.addEventListener("touchstart", e => { tap = loading ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   window.addEventListener("touchend", e => {

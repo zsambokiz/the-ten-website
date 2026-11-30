@@ -6,7 +6,7 @@ import { inDragZone } from "./main.js";
   document.documentElement.classList.add("has-cur");
   const cur = document.createElement("div");
   cur.className = "cur"; cur.setAttribute("aria-hidden", "true");
-  cur.innerHTML = '<span class="c-dot"></span><span class="c-pill"></span>';
+  cur.innerHTML = '<span class="c-pill"><i class="zt"><i class="zt-in"></i></i></span>';
   document.body.appendChild(cur);
   const pill = cur.querySelector(".c-pill");
   const stageEl = document.getElementById("stage");
@@ -22,7 +22,12 @@ import { inDragZone } from "./main.js";
     if (t.closest("#s-next")) return "Next";
     if (t.closest(".m-thumbs button")) return "Show";
     if (t.closest("dialog")) return null;
-    if (t.closest(".story-link, .info-btn, .switch")) return null;   /* the icon boxes show their own black-and-white label */
+    /* the top-left icon boxes: the zip tie names them (their own black-and-white label stays for keyboard focus and phones) */
+    if (t.closest(".story-link")) return "Read the story";
+    if (t.closest(".info-btn")) return "Navigation";
+    const sw = t.closest(".switch button");
+    if (sw) return { wheel: "Wheel view", grid: "Grid view", dark: "Dark mode", light: "Light mode" }[sw.dataset.mode || sw.dataset.theme] || null;
+    if (t.closest(".switch")) return null;
     if (t.closest(".now-name")) return "View the details";
     if (t.closest(".profile")) return "Virgil";
     if (t.closest(".g-top")) return "View the details";
@@ -41,7 +46,10 @@ import { inDragZone } from "./main.js";
     if (cur.parentNode !== host) host.appendChild(cur);
     cur.style.transform = `translate(${x}px, ${y}px)`;
     const l = labelFor(document.elementFromPoint(x, y));
-    if (l) pill.textContent = `"${l}"`;
+    if (l) {
+      const txt = pill.querySelector(".zt-in"), q = `"${l}"`;
+      if (txt.textContent !== q) { txt.textContent = q; pill.style.setProperty("--zw", (16 + txt.offsetWidth) + "px"); }   /* full length of the zip tie for this word */
+    }
     cur.classList.toggle("has-label", !!l);
   }
   const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };

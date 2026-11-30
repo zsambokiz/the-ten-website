@@ -4,39 +4,39 @@
    is the highlighted one. Scrolling never ends: the wheel just keeps turning.
    White ground, black ink; dark mode swaps the two (see the tokens below). */
 :root {
-  --paper: #ffffff;
-  --offwhite: #f8f7f4;   /* lighter off-white: name labels and the layout switch */
-  --ink: #0a0a0a;
-  --ink-soft: #8a8a8a;
-  --rule: #e2e2e2;
-  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --paper: #f5f3ee;     /* warm paper, not pure white */
+  --offwhite: #ece9e2;   /* lighter off-white: name labels and the layout switch */
+  --ink: #2b2a28;       /* soft charcoal, not pure black (12:1 on paper) */
+  --ink-soft: #77746e;
+  --rule: #e2ded6;
+  --display: "Helvetica Neue", Helvetica, "FreeSans Web", Arial, sans-serif;   /* one typeface everywhere: the heading's Helvetica */
   --helvetica: "Helvetica Neue", Helvetica, "FreeSans Web", Arial, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --mono: "Helvetica Neue", Helvetica, "FreeSans Web", Arial, sans-serif;
   --gl: max(16px, env(safe-area-inset-left, 0px));
   --gr: max(16px, env(safe-area-inset-right, 0px));
-  --gray: #9a9a9a;      /* the gray top line of the heading */
-  --circle: #c2c2c2;    /* dashed construction circle behind the shoes */
-  --cell: #fefffe;      /* grid tiles */
-  --shadow: rgba(0, 0, 0, .20);   /* cast shadow under the shoe cut-outs */
-  --veil: rgba(255, 255, 255, .82);   /* behind an open pop-up */
+  --gray: #8f8b84;      /* the gray top line of the heading */
+  --circle: #c6c1b8;    /* dashed construction circle behind the shoes */
+  --cell: #f8f6f2;      /* grid tiles */
+  --shadow: rgba(43, 42, 40, .18);   /* cast shadow under the shoe cut-outs */
+  --veil: rgba(245, 243, 238, .84);   /* behind an open pop-up */
   color-scheme: light dark;   /* follows the visitor's device setting */
 }
 /* dark mode: the same design with paper and ink swapped. It follows the device unless the visitor picked
    Light or Dark with the switch (html[data-theme], remembered on this device). The two blocks below are the same on purpose. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0e0e0e; --offwhite: #1b1b1a; --ink: #f2f2ef; --ink-soft: #8c8c8c; --rule: #2a2a2a;
-    --gray: #6f6f6f; --circle: #4a4a4a; --cell: #141414; --shadow: rgba(0, 0, 0, .55); --veil: rgba(0, 0, 0, .78);
+    --paper: #1a1918; --offwhite: #252422; --ink: #dedcd6; --ink-soft: #96938c; --rule: #302e2c;
+    --gray: #7d7a74; --circle: #4a4744; --cell: #1f1e1c; --shadow: rgba(0, 0, 0, .40); --veil: rgba(26, 25, 24, .82);
   }
-  /* the product photos are shot on white, so the shoe pop-up keeps a light photo panel */
-  :root:not([data-theme="light"]) #modal .m-visual { --paper: #ffffff; --ink: #0a0a0a; --ink-soft: #8a8a8a; --rule: #e2e2e2; background: var(--paper); color: var(--ink); border-color: #f2f2ef; }
+  /* the product photos are shot on white, so the shoe pop-up keeps a light (warm paper) photo panel */
+  :root:not([data-theme="light"]) #modal .m-visual { --paper: #f5f3ee; --ink: #2b2a28; --ink-soft: #77746e; --rule: #e2ded6; background: var(--paper); color: var(--ink); border-color: #dedcd6; }
 }
 :root[data-theme="dark"] {
-  --paper: #0e0e0e; --offwhite: #1b1b1a; --ink: #f2f2ef; --ink-soft: #8c8c8c; --rule: #2a2a2a;
-  --gray: #6f6f6f; --circle: #4a4a4a; --cell: #141414; --shadow: rgba(0, 0, 0, .55); --veil: rgba(0, 0, 0, .78);
+  --paper: #1a1918; --offwhite: #252422; --ink: #dedcd6; --ink-soft: #96938c; --rule: #302e2c;
+  --gray: #7d7a74; --circle: #4a4744; --cell: #1f1e1c; --shadow: rgba(0, 0, 0, .40); --veil: rgba(26, 25, 24, .82);
   color-scheme: dark;
 }
-:root[data-theme="dark"] #modal .m-visual { --paper: #ffffff; --ink: #0a0a0a; --ink-soft: #8a8a8a; --rule: #e2e2e2; background: var(--paper); color: var(--ink); border-color: #f2f2ef; }
+:root[data-theme="dark"] #modal .m-visual { --paper: #f5f3ee; --ink: #2b2a28; --ink-soft: #77746e; --rule: #e2ded6; background: var(--paper); color: var(--ink); border-color: #dedcd6; }
 :root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -63,11 +63,11 @@ body {
   margin: 0; text-align: center;
   font-family: var(--helvetica);
   font-weight: 700;
-  text-transform: uppercase; line-height: .86; letter-spacing: -.035em;
+  text-transform: uppercase; line-height: .86; letter-spacing: -.1em;   /* tight tracking (-10%) */
   padding-left: var(--gl); padding-right: var(--gr);
   pointer-events: none;
 }
-.headline .l1 { display: block; font-size: clamp(18px, 3.15vw, 44px); letter-spacing: -.02em; color: var(--gray); text-transform: none; }  /* gray, lowercase top line for hierarchy */
+.headline .l1 { display: block; font-size: clamp(18px, 3.15vw, 44px); letter-spacing: -.06em; color: var(--gray); text-transform: none; }  /* gray, lowercase top line for hierarchy */
 .headline .l2 { display: block; font-size: clamp(36px, 7.8vw, 112px); }   /* about 15% smaller again; both lines stop growing at 44px / 112px (a 1440px screen) */
 .headline .x, .headline .q { font-weight: 400; }
 

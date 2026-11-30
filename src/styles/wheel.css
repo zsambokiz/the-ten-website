@@ -98,8 +98,9 @@
 .now {
   position: absolute; z-index: 3; left: 0; right: 0;
   bottom: calc(var(--bar, 40px) + env(safe-area-inset-bottom, 0px)); transform: translateY(50%);
-  text-align: center; overflow: hidden; pointer-events: none;
+  text-align: center; overflow: visible; pointer-events: none;
   font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  --tie: #ff6a13; --tie-dark: #b33f00;
 }
 /* the name sits in a paper label, so it stays readable when the shoe zooms over it */
 .now span { display: inline-block; vertical-align: middle; padding: 6px 12px; background: var(--offwhite); transform: translateY(110%); opacity: 0; }
@@ -116,6 +117,32 @@
 .now.in .now-name:hover, .now .now-name:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
 .now.in span { transform: translateY(0); opacity: 1; transition: transform .5s cubic-bezier(.22,.8,.25,1), opacity .4s; }
 @media (prefers-reduced-motion: reduce) { .now.in span { transition: none; } }
+/* the name is an Off-White zip tie, like the cursor label: locking head on the left, ridged strap, cut tail.
+   On each turn the strap and its tail slide back into the head (100% to 0), then out again with the new name (0 to 100%) */
+.now .now-name {
+  position: relative; box-sizing: border-box; width: 1.6em; padding-left: 0; padding-right: 0; color: #fff; text-align: left;
+  transform: rotate(-2deg); opacity: 1;
+  background:
+    repeating-linear-gradient(90deg, var(--tie-dark) 0 1px, transparent 1px 3px) left 1.6em bottom 0 / calc(100% - 1.6em) 3px no-repeat,
+    var(--tie);
+  transition: width .3s cubic-bezier(.5,0,.75,0), background-color .2s;
+}
+.now .now-name .zt { display: block; margin-left: 1.6em; overflow: hidden; white-space: nowrap; font-style: normal; }
+.now .now-name .zt-in { display: inline-block; padding: 0 .9em 0 .7em; font-style: normal; }
+.now .now-name::before {
+  content: ""; position: absolute; left: 0; top: -.4em; bottom: -.4em; width: 1.6em; border-radius: 3px;
+  background: linear-gradient(var(--tie-dark), var(--tie-dark)) 50% 50% / .55em 45% no-repeat, var(--tie);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .12);
+}
+.now .now-name::after {   /* the cut tail, always on the end of the strap */
+  content: ""; position: absolute; left: calc(100% - 1px); top: 0; bottom: 0; width: calc(.9em + 1px);
+  background: var(--tie); clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.now.in .now-name { transform: rotate(-2deg); width: var(--zw, auto); transition: width .45s cubic-bezier(.22,.8,.25,1), background-color .2s; }
+.now.in .now-name:hover, .now .now-name:focus-visible { background-color: var(--tie-dark); color: #fff; }
+.now.in .now-name:hover::after, .now .now-name:focus-visible::after { background: var(--tie-dark); }
+.now .now-name:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .now .now-name, .now.in .now-name { transition: none; } }
 
 /* hit area: only the highlighted shoe is clickable */
 .slot .hit {

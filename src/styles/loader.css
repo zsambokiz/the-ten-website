@@ -7,14 +7,15 @@
 .ld-word {
   position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
   text-align: center; line-height: 1.05;   /* no clipping here: on phones the story lines wrap and stand taller than the heading block */
-  font-family: var(--helvetica); font-weight: 700; letter-spacing: -.035em;
+  font-family: var(--helvetica); font-weight: 700; letter-spacing: -.1em;
   font-size: clamp(28px, 4.2vw, 60px); color: var(--ink);   /* smaller brand words */
 }
 .ld-word span { display: inline-block; opacity: 0; }
-.ld-line { font-size: clamp(22px, 3.2vw, 46px); letter-spacing: -.02em; color: var(--gray); line-height: 1.1; }   /* like the hero's gray top line */
+.ld-line { font-size: clamp(22px, 3.2vw, 46px); letter-spacing: -.06em; color: var(--gray); line-height: 1.1; }   /* like the hero's gray top line */
 .ld-line .x { font-weight: 400; }
 .ld-big { font-size: clamp(44px, 8vw, 115px); text-transform: uppercase; line-height: .9; margin-top: .08em; }
 .ld-fact { position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); font-weight: 400; letter-spacing: 0; font-size: clamp(16px, 2vw, 29px); line-height: 1.35; }
+.ld-fact div:not(:last-child) { font-weight: 300; }   /* the lead-in lines light (Helvetica Neue Light), so the bold punchline stands out (Zoltan) */
 .ld-fact div:last-child { font-weight: 700; }   /* the punchline ("Sold out in minutes. Resold for up to ten times retail.") in bold */
 .ld-fact div { margin: .35em 0; text-wrap: pretty; text-wrap: balance; }   /* when a line has to break, it breaks into even halves, never leaving one word alone (pretty is the fallback where balance is missing) */
 @property --ld-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
@@ -27,12 +28,13 @@
   transition: transform 3.4s cubic-bezier(.5,0,.2,1);
   filter: drop-shadow(14px 10px 10px var(--shadow));   /* same toe-end shadow as on the live wheel */
 }
-/* touch screens: a quiet line saying how to skip the intro */
+/* a quiet line saying how to skip the intro: "Tap to skip" on touch screens, "Click or press any key to skip" with a mouse */
 .ld-skip {
-  position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: none; text-align: center;
+  position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: block; text-align: center;
   font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft);
 }
-@media (pointer: coarse) { .ld-skip { display: block; } }
+.ld-skip .ld-touch { display: none; }
+@media (pointer: coarse) { .ld-skip .ld-touch { display: inline; } .ld-skip .ld-mouse { display: none; } }
 /* while loading, the hero waits underneath */
 .stage.is-loading:not(.show-head) .headline, .stage.is-loading:not(.show-head) .profile,
 .stage.is-loading .wheel, .stage.is-loading .now { opacity: 0; }

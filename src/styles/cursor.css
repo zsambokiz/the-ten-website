@@ -5,13 +5,39 @@
 }
 .cur { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .2s; --tie: #ff6a13; }
 .cur.is-in { opacity: 1; }
-.cur .c-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--tie); transition: transform .2s; }
-.cur.is-down .c-dot { transform: scale(.7); }
+/* the pointer itself is the zip tie pulled shut: just the locking head and the cut tail (see .c-pill) */
+/* the label is an Off-White zip tie: locking head at the cursor end, ridged strap carrying the word, pointed tail.
+   The strap and its tail slide out of the head (0 to 100%) over something you can use, and back in (100% to 0) when you leave it */
+.cur { --tie-dark: #b33f00; }
 .cur .c-pill {
-  position: absolute; left: 14px; top: 12px; white-space: nowrap;
-  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 1;
-  background: var(--tie); color: #fff; padding: 6px 9px 5px;
-  transform-origin: 0 0; transform: scale(.4); opacity: 0; transition: transform .25s cubic-bezier(.22,.8,.25,1), opacity .2s;
+  position: absolute; left: -8px; top: -12px; box-sizing: border-box; width: 16px;   /* the head sits on the mouse position */
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 1; color: #fff;
+  background:
+    repeating-linear-gradient(90deg, var(--tie-dark) 0 1px, transparent 1px 3px) left 16px bottom 0 / calc(100% - 16px) 3px no-repeat,
+    var(--tie);
+  transform-origin: 8px 50%; transform: rotate(-4deg);
+  transition: width .35s cubic-bezier(.22,.8,.25,1), transform .2s;
 }
-.cur.has-label .c-pill { transform: scale(1); opacity: 1; }
-.cur.is-down .c-pill { transform: scale(.92); }
+.cur .zt { display: block; margin-left: 16px; overflow: hidden; white-space: nowrap; font-style: normal; padding: 6px 0 7px; }
+.cur .zt-in { display: inline-block; padding: 0 8px; font-style: normal; }
+.cur .c-pill::before {   /* the locking head, a little taller than the strap, with its slot */
+  content: ""; position: absolute; left: 0; top: -4px; bottom: -4px; width: 16px; border-radius: 3px;
+  background: linear-gradient(var(--tie-dark), var(--tie-dark)) 50% 50% / 6px 45% no-repeat, var(--tie);
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .12);
+}
+.cur .c-pill::after {    /* the cut tail, always on the end of the strap */
+  content: ""; position: absolute; left: calc(100% - 1px); top: 0; bottom: 0; width: 10px;
+  background: var(--tie); clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.cur.has-label .c-pill { width: var(--zw, 16px); }
+.cur.is-down .c-pill { transform: scale(.88) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) { .cur .c-pill, .cur.has-label .c-pill { transition: none; } }
+
+/* desktop icon boxes: with the orange cursor the zip tie names them, so their black-and-white label stays closed on mouse hover (still opens for keyboard focus) */
+html.has-cur .switch button:hover:not(:focus-visible)::after,
+html.has-cur .story-link:hover:not(:focus-visible)::after,
+html.has-cur .info-btn:hover:not(:focus-visible)::after { max-width: 0; opacity: 0; margin-left: 0; padding-left: 0; padding-right: 0; }
+
+/* no zip tie during the intro animation: the plain system pointer until the wheel is in (Zoltan) */
+html.has-cur:has(.stage.is-loading), html.has-cur:has(.stage.is-loading) * { cursor: auto !important; }
+html:has(.stage.is-loading) .cur { opacity: 0 !important; }
