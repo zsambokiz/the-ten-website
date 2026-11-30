@@ -31,7 +31,7 @@ const slots = SHOES.map((s, i) => {
       <span class="shoe drawn">${s.src ? `<img src="${s.src}" alt="" style="--toe:${toeOf(s)}">` : sneakerSVG({ ...SPECS[s.name], group: s.group })}
         <span class="view" aria-hidden="true"><span>"View</span><b>the shoe"</b></span>
       </span>
-      <span class="g-cta">"View the details" →</span>
+      <span class="g-cta"><i class="zt">"View the details"</i></span>
     </button>`;
   el.querySelector(".hit").addEventListener("click", () => {
     if (el.classList.contains("is-active")) openModal(i);
@@ -495,7 +495,7 @@ function renderGrid() {
   }
   /* the grid shows the same edited cut-outs as the wheel */
   const gridSrc = sh => sh.src;
-  gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta">"View the details" →</span><span class="g-tip" aria-hidden="true">"Tap" for a<br>closer look<svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="3 3" d="M49 1C48 17 33 25 27 16C23 9 33 5 35 14C37 25 20 31 5 27" /><path d="M11 21L4 27L12 31" /></svg></span>`;   /* g-tip: the phone hint, to the right of the shoe (see responsive.css) */
+  gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta"><i class="zt">"View the details"</i></span><span class="g-tip" aria-hidden="true">"Tap" for a<br>closer look<svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="3 3" d="M49 1C48 17 33 25 27 16C23 9 33 5 35 14C37 25 20 31 5 27" /><path d="M11 21L4 27L12 31" /></svg></span>`;   /* g-tip: the phone hint, to the right of the shoe (see responsive.css) */
   gTop.setAttribute("aria-label", `View the shoe: ${top.name}`);
   gCells.innerHTML = "";
   gridOrder.forEach(i => {                           /* the other nine, each in its own fixed place */

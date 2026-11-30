@@ -59,17 +59,38 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
 .g-top:focus-visible, .g-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .g-num { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: none; padding: 3px 6px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); line-height: 1; }
 .g-name .g-num { position: static; display: inline-block; margin-right: 8px; vertical-align: middle; }   /* the highlighted number sits in the name label, just before the name */
-/* hover on the highlighted shoe: an overlay message as well as the zoom */
+/* keyboard focus (Tab) on the highlighted shoe, wheel and grid: "View the details" on a black zip tie, the same shape as the
+   orange mouse one (cursor.css). The head stays put; the strap and its tail slide out of it on focus and back in on leaving.
+   It is black in light and dark mode; the faint light edge keeps it readable on black shoes and on the dark page */
 .g-cta {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -30%); z-index: 3; pointer-events: none;
-  padding: 8px 14px; background: var(--ink); color: var(--paper); white-space: nowrap;
-  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
-  opacity: 0; transition: opacity .25s, transform .35s cubic-bezier(.22,.8,.25,1);
+  --tie: #111; --tie-dark: #6b6863;   /* ridges and slot are lighter than the strap here, or they would not show on black */
+  position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
+  box-sizing: border-box; width: max-content; padding-left: 16px;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 1; color: #fff;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .6)) var(--float);   /* the light edge, then the same floating shadow as the orange ties */
+  opacity: 0; transition: opacity .1s .3s;   /* closing: the strap goes in first, then the head disappears */
 }
-.g-top:focus-visible .g-cta { opacity: 1; transform: translate(-50%, -50%); }
+.g-cta .zt {
+  display: block; padding: 6px 8px 7px; white-space: nowrap; font-style: normal;
+  background: repeating-linear-gradient(90deg, var(--tie-dark) 0 1px, transparent 1px 3px) left bottom / 100% 3px no-repeat, var(--tie);
+  clip-path: inset(0 100% 0 0); transition: clip-path .35s cubic-bezier(.22,.8,.25,1);
+}
+.g-cta::before {   /* the locking head with its slot */
+  content: ""; position: absolute; z-index: 1; left: 0; top: -4px; bottom: -4px; width: 16px; border-radius: 3px;
+  background: linear-gradient(var(--tie-dark), var(--tie-dark)) 50% 50% / 6px 45% no-repeat, var(--tie);
+}
+.g-cta::after {    /* the cut tail: travels with the end of the strap (same timing as the strap's clip-path) */
+  content: ""; position: absolute; left: 15px; top: 0; bottom: 0; width: 10px;
+  background: var(--tie); clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transition: left .35s cubic-bezier(.22,.8,.25,1);
+}
 .slot .g-cta { display: none; }
 .slot.is-active .g-cta { display: block; }
-.slot.is-active .hit:focus-visible .g-cta { opacity: 1; transform: translate(-50%, -50%); }
+.g-top:focus-visible .g-cta, .slot.is-active .hit:focus-visible .g-cta { opacity: 1; transition-delay: 0s; }
+.g-top:focus-visible .g-cta .zt, .slot.is-active .hit:focus-visible .g-cta .zt { clip-path: inset(0); }
+.g-top:focus-visible .g-cta::after, .slot.is-active .hit:focus-visible .g-cta::after { left: calc(100% - 1px); }
+@media (prefers-reduced-motion: reduce) { .g-cta, .g-cta .zt, .g-cta::after { transition: none; } }
 .g-name {   /* highlighted name: rotated 90deg anticlockwise, reading bottom to top, standing above the 3x3 grid at its left edge, beside the highlighted shoe */
   position: absolute; top: 100%; left: calc(-.5 * var(--cw)); z-index: 2;
   transform-origin: 0 0; transform: rotate(-90deg) translate(10px, 0);   /* stands above the grid line, on the left edge, next to the highlighted shoe */

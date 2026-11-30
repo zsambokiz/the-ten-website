@@ -18,6 +18,9 @@
   --circle: #c6c1b8;    /* dashed construction circle behind the shoes */
   --cell: #f8f6f2;      /* grid tiles */
   --shadow: rgba(43, 42, 40, .18);   /* cast shadow under the shoe cut-outs */
+  --lift: rgba(43, 42, 40, .38);   /* shadow colour of the floating zip ties (cursor, shoe name and the black keyboard one). Dark mode: the page colour (Zoltan), so it shows over the shoes and blends into the empty page */
+  --float: drop-shadow(8px 16px 5px var(--lift));   /* how far above the page they float */
+  --shoe-near: rgba(43, 42, 40, .22); --shoe-far: rgba(43, 42, 40, .26);   /* close and far shadow of solid things that float: the shoes on the wheel (TEST, wheel.css) and the portrait pop-up. Strong black in dark mode: on big shapes it shows, and a lighter colour looks like a glow */
   --veil: rgba(245, 243, 238, .84);   /* behind an open pop-up */
   color-scheme: light dark;   /* follows the visitor's device setting */
 }
@@ -26,14 +29,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #1a1918; --offwhite: #252422; --ink: #dedcd6; --ink-soft: #96938c; --rule: #302e2c;
-    --gray: #7d7a74; --circle: #4a4744; --cell: #1f1e1c; --shadow: rgba(0, 0, 0, .40); --veil: rgba(26, 25, 24, .82);
+    --gray: #7d7a74; --circle: #4a4744; --cell: #1f1e1c; --shadow: rgba(0, 0, 0, .40); --lift: var(--paper); --shoe-near: rgba(0, 0, 0, .5); --shoe-far: rgba(0, 0, 0, .85); --veil: rgba(26, 25, 24, .82);
   }
   /* the product photos are shot on white, so the shoe pop-up keeps a light (warm paper) photo panel */
   :root:not([data-theme="light"]) #modal .m-visual { --paper: #f5f3ee; --ink: #2b2a28; --ink-soft: #77746e; --rule: #e2ded6; background: var(--paper); color: var(--ink); border-color: #dedcd6; }
 }
 :root[data-theme="dark"] {
   --paper: #1a1918; --offwhite: #252422; --ink: #dedcd6; --ink-soft: #96938c; --rule: #302e2c;
-  --gray: #7d7a74; --circle: #4a4744; --cell: #1f1e1c; --shadow: rgba(0, 0, 0, .40); --veil: rgba(26, 25, 24, .82);
+  --gray: #7d7a74; --circle: #4a4744; --cell: #1f1e1c; --shadow: rgba(0, 0, 0, .40); --lift: var(--paper); --shoe-near: rgba(0, 0, 0, .5); --shoe-far: rgba(0, 0, 0, .85); --veil: rgba(26, 25, 24, .82);
   color-scheme: dark;
 }
 :root[data-theme="dark"] #modal .m-visual { --paper: #f5f3ee; --ink: #2b2a28; --ink-soft: #77746e; --rule: #e2ded6; background: var(--paper); color: var(--ink); border-color: #dedcd6; }
@@ -92,11 +95,12 @@ body {
   object-fit: cover;   /* square crop centred on the whole face */
   filter: grayscale(1) contrast(1.05);
 }
-.avatar:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.avatar:focus-visible { outline: 2px solid #ff6a13; outline-offset: 3px; border-color: #ff6a13; }   /* keyboard focus (Tab): the zip tie orange */
 .pop {
   position: absolute; top: calc(100% + 12px); left: 50%;
   width: 360px; margin: 0;
   background: var(--paper); border: 1px solid var(--ink); padding: 10px 10px 12px;
+  box-shadow: 4px 9px 12px var(--shoe-near), 19px 38px 32px var(--shoe-far);   /* floats above the page: the same distances as the highlighted shoe (box-shadow needs twice the blur of drop-shadow) */
   opacity: 0; visibility: hidden; pointer-events: none;
   transform: translateX(-50%) translateY(-8px) rotate(0deg) scale(.9); transform-origin: 50% 0;
   transition: opacity .3s, transform .4s cubic-bezier(.22,.8,.25,1), visibility 0s linear .4s;

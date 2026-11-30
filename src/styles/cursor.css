@@ -5,6 +5,10 @@
 }
 .cur { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .2s; --tie: #ff6a13; }
 .cur.is-in { opacity: 1; }
+/* the zip tie floats above the page: its shadow falls well away from it, down and to the right. Pressing brings the tie down, so the shadow closes in.
+   On .cur, not on the tilted tie, so the tilt does not turn the shadow's direction; it follows the strap as it slides out */
+.cur { will-change: transform; filter: var(--float); transition: opacity .2s, filter .2s; }
+.cur.is-down { filter: drop-shadow(3px 6px 3px var(--lift)); }
 /* the pointer itself is the zip tie pulled shut: just the locking head and the cut tail (see .c-pill) */
 /* the label is an Off-White zip tie: locking head at the cursor end, ridged strap carrying the word, pointed tail.
    The strap and its tail slide out of the head (0 to 100%) over something you can use, and back in (100% to 0) when you leave it */
@@ -31,7 +35,7 @@
 }
 .cur.has-label .c-pill { width: var(--zw, 16px); }
 .cur.is-down .c-pill { transform: scale(.88) rotate(-4deg); }
-@media (prefers-reduced-motion: reduce) { .cur .c-pill, .cur.has-label .c-pill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cur, .cur .c-pill, .cur.has-label .c-pill { transition: none; } }
 
 /* desktop icon boxes: with the orange cursor the zip tie names them, so their black-and-white label stays closed on mouse hover (still opens for keyboard focus) */
 html.has-cur .switch button:hover:not(:focus-visible)::after,

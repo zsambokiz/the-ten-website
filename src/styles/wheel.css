@@ -64,6 +64,20 @@
      (the filter runs before the rotation, so the offset turns with the shoe) */
   filter: drop-shadow(14px 10px 10px var(--shadow));
 }
+/* TEST: floating shoes (wheel only; not the upright phone ring or the intro). Delete this block to go back to the soft shadow above.
+   Two shadows: a tight one close to the shoe and a big soft one further away, falling down and to the right like the zip ties' (8:16).
+   A filter runs before the photo's rotation (90deg + the slot's --a), so --ux / --uy turn the direction back by that angle:
+   all the shoes are lit from the same side, also while the wheel turns. The side shoes are scaled down, and their shadows with them */
+.stage:not(.ring) .slot {
+  --ux: calc(.447 * cos(90deg + var(--a)) + .894 * sin(90deg + var(--a)));
+  --uy: calc(.894 * cos(90deg + var(--a)) - .447 * sin(90deg + var(--a)));
+}
+.stage:not(.ring) .slot .shoe.drawn > img {
+  filter:
+    drop-shadow(calc(10px * var(--ux)) calc(10px * var(--uy)) 6px var(--shoe-near))
+    drop-shadow(calc(42px * var(--ux)) calc(42px * var(--uy)) 16px var(--shoe-far));
+}
+/* end of TEST */
 .slot.is-active .shoe.drawn > img { transform: translate(calc(-50% + var(--toe, 0) * var(--shoe-len, 0px)), -50%) rotate(90deg); }
 /* previous and next: in colour, smaller (64%) */
 .slot .shoe.drawn { transform: scale(.64); opacity: 1; }   /* 75% then 15% smaller again */
@@ -122,6 +136,7 @@
 .now .now-name {
   position: relative; box-sizing: border-box; width: 1.6em; padding-left: 0; padding-right: 0; color: #fff; text-align: left;
   transform: rotate(-2deg); opacity: 1;
+  filter: var(--float);   /* floats above the page, the same shadow as the cursor */
   background:
     repeating-linear-gradient(90deg, var(--tie-dark) 0 1px, transparent 1px 3px) left 1.6em bottom 0 / calc(100% - 1.6em) 3px no-repeat,
     var(--tie);
