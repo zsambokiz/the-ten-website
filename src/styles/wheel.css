@@ -159,6 +159,12 @@
 .now .now-name:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .now .now-name, .now.in .now-name { transition: none; } }
 
+/* desktop and tablets on their side: a bigger zip tie, which grows with the screen past 1440x900, like the wheel (fit() keeps room for it) */
+@media (min-width: 821px) and (min-height: 501px) and (orientation: landscape) {
+  .now { font-size: max(18px, min(1.25vw, 2vh)); bottom: calc(max(40px, min(2.778vw, 4.444vh)) + env(safe-area-inset-bottom, 0px)); }
+  .now span.now-name { padding-top: .4em; padding-bottom: .4em; }
+}
+
 /* hit area: only the highlighted shoe is clickable */
 .slot .hit {
   all: unset; box-sizing: border-box; position: absolute; inset: 0;

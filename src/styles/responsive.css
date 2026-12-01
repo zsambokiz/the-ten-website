@@ -292,6 +292,19 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .info-btn:hover::after, .info-btn:focus-visible::after { width: auto; max-width: 160px; opacity: 1; margin-left: 8px; padding: 3px 6px; }
   .switch button:focus-visible, .story-link:focus-visible { outline: 0; }
   .switch button:focus-visible svg, .story-link:focus-visible .sl-book { outline: 2px solid var(--ink); outline-offset: 2px; }
+  /* mouse hover: the box fills with the ink colour, the icon turns the page colour and moves a little (the sun and moon also turn).
+     Only with a mouse: on touch screens a tap would leave the box filled */
+  .switch svg, .story-link .sl-book, .info-btn svg { overflow: visible; transition: background-color .2s, border-color .2s, color .2s; }   /* visible: the bigger hover icon is not cut off at its edges */
+  .switch .ic, .story-link .ic, .info-btn .ic { transform-box: view-box; transform-origin: 50% 50%; transition: transform .35s cubic-bezier(.22,.8,.25,1); }
+  @media (hover: hover) {
+    .switch button:hover svg, .story-link:hover .sl-book, .info-btn:hover svg { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .switch button:hover .ic, .story-link:hover .ic, .info-btn:hover .ic { transform: scale(1.18); }
+    .switch button[data-theme="light"]:hover .ic { transform: rotate(45deg) scale(1.18); }
+    .switch button[data-theme="dark"]:hover .ic { transform: rotate(-25deg) scale(1.18); }
+  }
+  @media (prefers-reduced-motion: reduce) {   /* the colours still change, nothing moves */
+    .switch button .ic, .story-link .ic, .info-btn .ic { transform: none !important; transition: none; }
+  }
   .switch button[data-mode="wheel"]::after { content: "Wheel view"; }
   .switch button[data-mode="grid"]::after { content: "Grid view"; }
   .switch button[data-theme="dark"]::after { content: "Dark mode"; }

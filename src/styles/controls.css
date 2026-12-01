@@ -9,10 +9,10 @@
 }
 .hint span { display: flex; align-items: center; gap: 8px; }
 .hint kbd {
-  /* flat keycaps, same dashed language as the layout switch: no gradient, no lip, no shadow */
+  /* flat keycaps with a solid outline, like the solid icons: no gradient, no lip, no shadow */
   font: inherit; font-size: 11px; min-width: 22px; height: 20px; padding: 0 5px; box-sizing: border-box;
   display: inline-grid; place-items: center; color: var(--ink-soft);
-  background: var(--paper); border: 1px dashed var(--ink-soft); border-radius: 3px;
+  background: var(--paper); border: 1px solid var(--ink-soft); border-radius: 3px;
 }
 .hint kbd + kbd { margin-left: 2px; }
 .switch { right: var(--gr); margin-right: 8px; display: flex; border: 1px dashed var(--ink-soft); background: var(--paper); }   /* quiet: dashed, gray */

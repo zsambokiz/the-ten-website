@@ -32,7 +32,7 @@ import { inDragZone } from "./main.js";
     if (t.closest(".now-name")) return "View the details";
     if (t.closest(".profile")) return "Virgil";
     if (t.closest(".g-top")) return "View the details";
-    if (t.closest(".g-cell")) return "View";
+    if (t.closest(".g-cell")) return "Select";
     if (document.body.classList.contains("mode-grid")) return null;
     if (stageEl.classList.contains("is-loading")) return null;
     if (stageEl.classList.contains("is-grabbing")) return "Drag";

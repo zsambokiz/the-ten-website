@@ -1,5 +1,5 @@
 /* Wheel, grid, pop-ups and the intro animation. */
-import { GHOSTING, REVEALING, SHOES, SPECS, numOf, toeOf, STORY_CARDS } from "../data/shoes.js";
+import { GHOSTING, REVEALING, SHOES, SPECS, numOf, toeOf, STORY_CARDS, BIG } from "../data/shoes.js";
 import { sneakerSVG } from "./sneaker-svg.js";
 
 const N = SHOES.length, STEP = 360 / N;
@@ -82,7 +82,7 @@ function fit() {
   const H = stage.clientHeight, W = stage.clientWidth;
   const headBottom = headLine2.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   const k = Math.max(1, Math.min(W / 1440, H / 900));   /* past 1440x900 the composition scales up as one (CSS uses the same rule) */
-  const gap = Math.max(40, Math.min(H, 900 * k) * .07), nameRoom = 64;   /* breathing room under the heading */
+  const gap = Math.max(40, Math.min(H, 900 * k) * .07), nameRoom = 64 * k;   /* breathing room under the heading; the room for the name's zip tie, which also grows with the screen */
   let len = H - headBottom - gap - nameRoom;
   len = Math.max(160, Math.min(len, 400 * k, W * .85));   /* on narrow screens the width limits it; past 1440x900 it grows with the screen */
   let rise = nameRoom + len / 2;
@@ -485,6 +485,27 @@ const gTop = document.getElementById("g-top");
 const gCells = document.getElementById("g-cells");
 function currentIdx() { return ((step % N) + N) % N; }
 let gridOrder = null;   /* fixed places for the nine: only the clicked shoe and the highlighted one swap */
+/* TEST (Zoltan): the highlighted shoe's name in big letters on two lines (.g-big in grid.css, the split is BIG in shoes.js).
+   Measures the visible letters, outline included, at 200px; CSS turns that into sizes, so everything follows the grid on resize.
+   All in em: --first and --per-em: how wide the first and second line are; --edge: the empty space before a line's first letter; --cap: how tall a capital is.
+   --ratio: the photo's height / width */
+const bigPen = document.createElement("canvas").getContext("2d");
+function fitBigName() {
+  const el = gTop.querySelector(".g-big"), img = gTop.querySelector("img");
+  if (!el) return;
+  const cs = getComputedStyle(el), STROKE = .028, set = (k, v) => gTop.style.setProperty(k, v);
+  bigPen.font = `${cs.fontWeight} 200px ${cs.fontFamily}`;
+  const [first, second] = [...el.children].map(l => {
+    const m = bigPen.measureText(l.textContent.toUpperCase());
+    l.style.setProperty("--edge", m.actualBoundingBoxLeft / 200 + STROKE / 2);
+    return (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 200 + STROKE;
+  });
+  set("--first", first); set("--per-em", second);
+  set("--cap", bigPen.measureText("T").actualBoundingBoxAscent / 200 + STROKE / 2);
+  if (img.naturalWidth) set("--ratio", img.naturalHeight / img.naturalWidth);
+  else img.addEventListener("load", fitBigName, { once: true });
+}
+document.fonts?.addEventListener("loadingdone", fitBigName);   /* machines without Helvetica: measure again once the web font is in */
 function renderGrid() {
   const idx = currentIdx(), top = SHOES[idx];
   if (!gridOrder) gridOrder = Array.from({ length: N - 1 }, (_, k) => (idx + 1 + k) % N);
@@ -495,7 +516,10 @@ function renderGrid() {
   }
   /* the grid shows the same edited cut-outs as the wheel */
   const gridSrc = sh => sh.src;
-  gTop.innerHTML = `<img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta"><i class="zt">"View the details"</i></span><span class="g-tip" aria-hidden="true">"Tap" for a<br>closer look<svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="3 3" d="M49 1C48 17 33 25 27 16C23 9 33 5 35 14C37 25 20 31 5 27" /><path d="M11 21L4 27L12 31" /></svg></span>`;   /* g-tip: the phone hint, to the right of the shoe (see responsive.css) */
+  const big = BIG[top.src.split("/").pop().split(".")[0]];   /* TEST: the big name */
+  gTop.style.setProperty("--foot", big.foot);
+  gTop.innerHTML = `<span class="g-big" aria-hidden="true"><span>"${big.lines[0]}</span><span>${big.lines[1]}"</span></span><img src="${gridSrc(top)}" alt=""><span class="g-name"><span class="g-num">${numOf(top)}.</span>"${top.name}"</span><span class="g-cta"><i class="zt">"View the details"</i></span><span class="g-tip" aria-hidden="true">"Tap" for a<br>closer look<svg viewBox="0 0 52 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path stroke-dasharray="3 3" d="M49 1C48 17 33 25 27 16C23 9 33 5 35 14C37 25 20 31 5 27" /><path d="M11 21L4 27L12 31" /></svg></span>`;   /* g-tip: the phone hint, to the right of the shoe (see responsive.css) */
+  fitBigName();
   gTop.setAttribute("aria-label", `View the shoe: ${top.name}`);
   gCells.innerHTML = "";
   gridOrder.forEach(i => {                           /* the other nine, each in its own fixed place */
@@ -549,7 +573,9 @@ function placeGridTip() {
   });
   const h = tip.offsetHeight, mid = (from + to) / 2 - h / 2 - box.top;   /* the ideal place, measured from the top of the highlighted box */
   const lo = from + 6 - box.top, hi = to - 6 - h - box.top;
-  const clear = top => parts.every(p => !touchesShoe(o, ir, p.x0 - PAD, box.top + top + p.y0 - PAD, p.x1 + PAD, box.top + top + p.y1 + PAD));
+  const words = [...gTop.querySelectorAll(".g-big span")].map(w => w.getBoundingClientRect());   /* TEST: the big name, which the note must not touch either */
+  const offName = (x0, y0, x1, y1) => words.every(w => x1 < w.left || x0 > w.right || y1 < w.top || y0 > w.bottom);
+  const clear = top => parts.every(p => offName(p.x0 - PAD, box.top + top + p.y0 - PAD, p.x1 + PAD, box.top + top + p.y1 + PAD) && !touchesShoe(o, ir, p.x0 - PAD, box.top + top + p.y0 - PAD, p.x1 + PAD, box.top + top + p.y1 + PAD));
   let best = null;
   for (let d = 0; best === null && (mid - d >= lo || mid + d <= hi); d += 2) {
     if (mid - d >= lo && clear(mid - d)) best = mid - d;
@@ -567,6 +593,16 @@ function highlight(i) {
   document.startViewTransition ? document.startViewTransition(go) : go();
 }
 gTop.addEventListener("click", () => openModal(currentIdx()));
+/* TEST: where the mouse is over the highlighted shoe, -1 to 1 each way; the shoe and the name turn with it (grid.css) */
+const lean = (x, y) => { gTop.style.setProperty("--mx", x.toFixed(3)); gTop.style.setProperty("--my", y.toFixed(3)); };
+gTop.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  const r = gTop.getBoundingClientRect(), img = gTop.querySelector("img"), at = v => Math.max(-1, Math.min(1, v * 2 - 1));
+  /* the whole hover area: the box plus the part of the shoe (at rest; offset* ignores the movement) that sticks out of it, so the mouse can use the full -1 to 1 */
+  const top = Math.min(0, img.offsetTop - img.offsetHeight / 2), right = Math.max(r.width, img.offsetLeft + img.offsetWidth / 2);
+  lean(at((e.clientX - r.left) / right), at((e.clientY - r.top - top) / (r.height - top)));
+});
+gTop.addEventListener("pointerleave", () => lean(0, 0));
 function setMode(m) {
   mode = m;
   document.body.classList.toggle("mode-grid", m === "grid");

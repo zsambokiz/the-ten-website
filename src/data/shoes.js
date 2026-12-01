@@ -25,6 +25,22 @@ export const toeOf = s => TOE[(s.src || "").split("/").pop().replace(".webp", ""
    prints no numbers. SHOES below is in the same order, so the 1/10 counter and these numbers always match */
 export const NUM = { aj1: 1, am90: 2, presto: 3, vapor: 4, blazer: 5, chuck: 6, zoom: 7, af1: 8, hyper: 9, am97: 10 };
 export const numOf = sh => NUM[(sh.src || "").split("/").pop().split(".")[0]] || 0;
+/* TEST, grid view: the big name behind the highlighted shoe (.g-big in grid.css).
+   lines: how the name is split; the second line fills the grid's width and the shoe stands on it, over the end of the first.
+   "Blazer Mid" starts with "Nike", because "Mid" alone stretched to the full width would leave no room for the shoe.
+   foot: the empty space under the sole in the photo, divided by the photo's width. Measure it again if a photo changes */
+export const BIG = {
+  aj1:    { lines: ["Air", "Jordan 1"], foot: .014 },
+  am90:   { lines: ["Air", "Max 90"], foot: .015 },
+  presto: { lines: ["Air", "Presto"], foot: .021 },
+  vapor:  { lines: ["Air", "VaporMax"], foot: .015 },
+  blazer: { lines: ["Nike", "Blazer Mid"], foot: .021 },
+  chuck:  { lines: ["Chuck", "Taylor"], foot: .010 },
+  zoom:   { lines: ["Zoom", "Fly SP"], foot: .034 },
+  af1:    { lines: ["Air", "Force 1 Low"], foot: .011 },
+  hyper:  { lines: ["React", "Hyperdunk"], foot: .018 },
+  am97:   { lines: ["Air", "Max 97"], foot: .020 }
+};
 export const SHOES = [
   { name: "Air Jordan 1",    group: "Revealing", src: "images/shoes/aj1.webp", price: 190,
     note: "The first Air Jordan of The Ten. Intentional zip tie, exposed foam, sans-serif text in quotation marks and a deconstructed floating Swoosh." },

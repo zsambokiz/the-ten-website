@@ -97,3 +97,74 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
   padding: 6px 12px; background: var(--offwhite); white-space: nowrap;
   font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
 }
+/* TEST (Zoltan): no small name label; instead the name is big and bold on two lines. The second line is exactly as wide as the grid,
+   the first starts above it on the left, and the highlighted shoe stands just over the tops of the second line's letters and the end of the first line.
+   fitBigName() in main.js measures the letters and the photo; the split of each name is BIG in shoes.js.
+   To go back: delete this block, BIG, and .g-big and fitBigName in main.js */
+.g-name { display: none; }
+.grid-view { --cw: min(calc((100vw - 48px) / 3), calc((100dvh - var(--gt) - 16px) / 4.2)); }   /* top box 1.5 instead of 1.2 */
+.g-top {
+  width: calc(3 * var(--cw)); height: calc(1.5 * var(--cw));
+  --size: calc(3 * var(--cw) / var(--per-em, 5));                        /* the second line's font size */
+  --base: calc(1.37 * var(--cw));                                        /* its baseline */
+  --stand: calc(var(--base) - var(--cap, .73) * var(--size));            /* the top of its letters */
+  --sole: calc(var(--stand) + .12 * var(--size));                       /* the shoe stands here: a little lower, so it overlaps the letters. A bigger number moves it down */
+  --sw: calc(2.15 * var(--cw));                                          /* every shoe is the same size (the Air Force 1's); tall ones rise above the box */
+  --out: min(.3 * var(--cw), max(0px, (100vw - 3 * var(--cw)) / 2 - 10px));   /* how far a toe may pass the grid's right edge: never closer than 10px to the edge of the screen */
+  /* the first line: the same size as the second, or smaller if the shoe would not fit after it */
+  --size1: min(var(--size), calc((3 * var(--cw) + var(--out) - var(--sw)) / (var(--first, 2.2) - .2)));
+  --sl: calc((var(--first, 2.2) - .2) * var(--size1));                   /* the shoe's left edge: .2em back over the last letter of the first line (at .36em the R of AIR reads as an F). A bigger number overlaps more */
+  --sx: calc(var(--sl) + var(--sw) / 2);                                 /* its middle */
+  --sy: calc(var(--sole) + (var(--foot, .02) - var(--ratio, .52) / 2) * var(--sw));
+}
+.g-big {
+  position: absolute; inset: 0; pointer-events: none; white-space: nowrap; letter-spacing: 0;
+  font-family: var(--display); font-weight: 700; text-transform: uppercase; color: var(--ink);
+  -webkit-text-stroke: .028em currentColor; paint-order: stroke fill;   /* as heavy as "THE TEN" */
+}
+.g-big span { position: absolute; left: calc(var(--edge, 0) * 1em); line-height: 0; }
+.g-big span::before { content: ""; display: inline-block; height: 1em; }   /* puts the baseline exactly 1em under the span's top, whatever the font */
+.g-big span:first-child { font-size: var(--size1); top: calc(var(--stand) - .1 * var(--size) - 1em); }   /* a small gap between the lines */
+.g-big span:last-child { font-size: var(--size); top: calc(var(--base) - 1em); }
+/* hover and keyboard focus: like a small camera move. The shoe comes closer, up and to the right, the name goes the other way, so more of
+   the letters shows. Both also turn to face the mouse (--mx, --my: where it is, -1 to 1, set in main.js): the shoe follows it, the name moves
+   against it, and the close perspective distorts them a little as they turn. The shoe turns only slightly (it is a flat photo, so more
+   looks unreal); the name can turn more.
+   --on: 0 at rest, 1 on hover. In every translate: the --on number is the fixed move, the --mx / --my number is how far the mouse moves it */
+.g-top { --on: 0; --lens: perspective(calc(3.5 * var(--cw))); }   /* a smaller number distorts more */
+.g-top { --room: calc(var(--gt) + var(--sy) - var(--ratio, .52) / 2 * var(--sw) - .05 * var(--cw) - 4px); }   /* how far up the shoe can move before it leaves the screen */
+.g-top::before {   /* the hover area: the shoe's place at rest. It stays still while the shoe moves, so hovering near its edge never flickers */
+  content: ""; position: absolute; width: var(--sw); height: calc(var(--ratio, .52) * var(--sw));
+  left: var(--sl); top: calc(var(--sy) - var(--ratio, .52) / 2 * var(--sw));
+}
+.g-top img, .g-top:hover img, .g-top:focus-visible img {
+  width: var(--sw); left: var(--sx); top: var(--sy); pointer-events: none;
+  transform: translate(-50%, -50%)
+    translate(calc((.04 * var(--on) + .09 * var(--mx, 0)) * var(--cw)), max(calc((-.02 * var(--on) + .1 * var(--my, 0)) * var(--cw)), min(0px, -1 * var(--room))))
+    var(--lens) rotateY(calc(var(--mx, 0) * 4deg)) rotateX(calc(var(--my, 0) * -3deg)) scale(calc(1 + .03 * var(--on)));
+  filter: drop-shadow(calc(.03 * var(--cw)) calc(.05 * var(--cw)) calc(.03 * var(--cw)) var(--shoe-near)) drop-shadow(calc(.07 * var(--cw)) calc(.13 * var(--cw)) calc(.08 * var(--cw)) var(--shoe-far));
+  transition: transform .7s cubic-bezier(.22,.8,.25,1), filter .7s cubic-bezier(.22,.8,.25,1);
+}
+.g-big {
+  transform: translate(calc((-.05 * var(--on) - .08 * var(--mx, 0)) * var(--cw)), calc((.015 * var(--on) - .06 * var(--my, 0)) * var(--cw)))
+    var(--lens) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -6deg)) skewX(calc(var(--mx, 0) * 1deg));
+  transition: transform .7s cubic-bezier(.22,.8,.25,1);
+}
+.g-top:focus-visible { --on: 1; }
+.g-top:focus-visible:not(:hover) .g-big { transform: none; }   /* keyboard: only the shoe moves, so the name stays inside the outline */
+.g-top:focus-visible img { filter: drop-shadow(calc(.05 * var(--cw)) calc(.09 * var(--cw)) calc(.05 * var(--cw)) var(--shoe-near)) drop-shadow(calc(.13 * var(--cw)) calc(.22 * var(--cw)) calc(.12 * var(--cw)) var(--shoe-far)); }   /* higher above the letters: the shadow falls further away */
+@media (hover: hover) {   /* not on touch screens, where a tap would leave it open */
+  .g-top:hover { --on: 1; }
+  .g-top:hover img { filter: drop-shadow(calc(.05 * var(--cw)) calc(.09 * var(--cw)) calc(.05 * var(--cw)) var(--shoe-near)) drop-shadow(calc(.13 * var(--cw)) calc(.22 * var(--cw)) calc(.12 * var(--cw)) var(--shoe-far)); }
+}
+@media (prefers-reduced-motion: reduce) {   /* nothing moves; only the shadow changes */
+  .g-top img, .g-top:hover img, .g-top:focus-visible img { transform: translate(-50%, -50%); transition: none; }
+  .g-big { transform: none; transition: none; }
+}
+.g-top .g-cta { left: var(--sx); top: var(--sy); }
+.g-top .g-tip { right: 0; }
+.g-top:focus-visible { outline-offset: 3px; z-index: 1; }   /* around the letters, not through them, and over the grid's top line */
+@media (min-width: 641px) and (orientation: portrait) {   /* tablets held upright: the grid is nearly as wide as the screen, so the name starts below the icon boxes */
+  body.mode-grid .grid-view, body:not(.mode-grid) .grid-view { --gt: calc(162px + env(safe-area-inset-top, 0px)); }
+}
+/* end of TEST */
