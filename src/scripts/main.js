@@ -51,7 +51,7 @@ const slots = SHOES.map((s, i) => {
   el.querySelector(".hit").addEventListener("click", () => {
     if (el.classList.contains("is-active")) openModal(i);
     else if (isRing()) turnTo(i);   /* phones (full ring): tapping any other shoe turns the dial until that shoe is the highlighted one */
-    else if (halfArc() && el.classList.contains("is-arc")) { const idx = currentIdx(); turn(((i - idx + N + N / 2) % N) - N / 2); }   /* half circle: any shoe on show turns to the middle */
+    else if (halfArc() && el.classList.contains("is-arc")) { const idx = currentIdx(); halfTurn(((i - idx + N + N / 2) % N) - N / 2); }   /* half circle: any shoe on show turns to the middle */
     else if (el.classList.contains("is-near")) turn(Math.sign(parseFloat(el.style.getPropertyValue("--rel"))));   /* desktop arc: the shoe left or right of the highlighted one turns the wheel one step to bring it to the middle; it never opens the details */
   });
   wheel.appendChild(el);
@@ -132,7 +132,7 @@ function fit() {
     stage.style.setProperty("--r", r + "px");
     /* the name label goes to the circle's centre; when that is below the screen, as high as it can go and still be "the centre":
        level with the outer shoes, in the middle of the opening between them */
-    stage.style.setProperty("--half-name", Math.max(rise - r, low) + "px");
+    stage.style.setProperty("--half-name", Math.max(48, Math.max(rise - r, low) - 36 * k) + "px");   /* 36px lower, so the highlighted shoe, which grows on hover, never touches it */
   }
   if (isRing()) {
     /* s = length of a shoe on the ring, r = ring radius (shoes nearly touching), A = length of the highlighted shoe,
@@ -238,6 +238,25 @@ function render() {
   if (typeof showCount === "function") showCount(idx);
 }
 function turn(dir) { if (modal.open || story.open || loading) return; step += dir; render(); }
+/* half circle: a clicked shoe two places out turns the wheel two steps in one glide; one tick for each shoe that passes the top,
+   read off the wheel's real angle while it turns (so two shoes = two ticks, in time with the movement) */
+let halfRun = 0;
+function halfTurn(d) {
+  if (!d || modal.open || story.open || loading) return;
+  if (Math.abs(d) === 1) { turn(d); return; }   /* one step: render() ticks once, as for a scroll or a key */
+  const run = ++halfRun, from = -step * HALF_GAP, t0 = performance.now();
+  lastIdx = ((step + d) % N + N) % N;   /* the ticks come from the loop below, not from render() */
+  step += d; render();
+  let ticked = 0;
+  (function follow() {
+    if (run !== halfRun) return;
+    const gone = Math.abs((parseFloat(getComputedStyle(wheel).rotate) || 0) - from);
+    const passed = Math.min(Math.abs(d), Math.floor(gone / HALF_GAP + .5));
+    while (ticked < passed) { ticked++; tick(); }
+    if (ticked < Math.abs(d) && performance.now() - t0 < 1000) requestAnimationFrame(follow);
+    else while (ticked < Math.abs(d)) { ticked++; tick(); }
+  })();
+}
 /* phones: a tapped shoe turns the shortest way round to the top (right side anticlockwise, left side clockwise).
    A tap turns slower than a finger on the dial: a calm glide, a little longer for every shoe it travels,
    with one tick each time a shoe passes the top (read off the wheel's real angle while it moves) */
