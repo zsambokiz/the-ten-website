@@ -81,14 +81,14 @@
 .slot.is-active .shoe.drawn > img { transform: translate(calc(-50% + var(--toe, 0) * var(--shoe-len, 0px)), -50%) rotate(90deg); }
 /* previous and next: in colour, smaller (64%) */
 .slot .shoe.drawn { transform: scale(.64); opacity: 1; }   /* 75% then 15% smaller again */
-/* hover: 10% bigger, same angle; the orange cursor says "View the details" (the black overlay now shows only for keyboard focus) */
+/* hover: 10% bigger, same angle; the red cursor says "View the details" (the black overlay now shows only for keyboard focus) */
 .slot.is-active .hit:hover .shoe.drawn > img,
 .slot.is-active .hit:focus-visible .shoe.drawn > img { transform: translate(calc(-50% + var(--toe, 0) * var(--shoe-len, 0px)), -50%) rotate(90deg) scale(1.1); }   /* gentle zoom */
 .slot.is-active .shoe.drawn { transform: none; }
 @media (max-width: 599px) { .slot .shoe.drawn { transform: scale(.48); } }   /* small screens: previous and next 25% smaller (.64 × .75) */
 .m-visual img { mix-blend-mode: multiply; }
 .slot.is-active { z-index: 2; }
-.stage { user-select: none; -webkit-user-select: none; }   /* the drag area is the wheel band only (see inDragZone); the orange cursor shows "Drag" there */
+.stage { user-select: none; -webkit-user-select: none; }   /* the drag area is the wheel band only (see inDragZone); the red cursor shows "Drag" there */
 .stage.is-grabbing, .stage.is-grabbing * { cursor: grabbing !important; }
 .slot .view { border-radius: 42% 42% 14% 14% / 30% 30% 10% 10%; }
 .m-visual .drawing { width: min(100%, 820px); color: var(--ink); }
@@ -114,7 +114,7 @@
   bottom: calc(var(--bar, 40px) + env(safe-area-inset-bottom, 0px)); transform: translateY(50%);
   text-align: center; overflow: visible; pointer-events: none;
   font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
-  --tie: #ff6a13; --tie-dark: #b33f00;
+  --tie: #e1251b; --tie-dark: #8c140e;
 }
 /* the name sits in a paper label, so it stays readable when the shoe zooms over it */
 .now span { display: inline-block; vertical-align: middle; padding: 6px 12px; background: var(--offwhite); transform: translateY(110%); opacity: 0; }

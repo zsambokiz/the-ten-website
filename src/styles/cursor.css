@@ -1,9 +1,9 @@
-/* ---------- cursor: a small orange dot; over anything you can use, an orange pill names the action in quotes ----------
+/* ---------- cursor: a small red dot; over anything you can use, a red pill names the action in quotes ----------
    mouse and touchpad only; touch screens keep normal tapping */
 @media (hover: hover) and (pointer: fine) {
   html.has-cur, html.has-cur * { cursor: none !important; }
 }
-.cur { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .2s; --tie: #ff6a13; }
+.cur { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none; opacity: 0; transition: opacity .2s; --tie: #e1251b; }
 .cur.is-in { opacity: 1; }
 /* the zip tie floats above the page: its shadow falls well away from it, down and to the right. Pressing brings the tie down, so the shadow closes in.
    On .cur, not on the tilted tie, so the tilt does not turn the shadow's direction; it follows the strap as it slides out */
@@ -12,7 +12,7 @@
 /* the pointer itself is the zip tie pulled shut: just the locking head and the cut tail (see .c-pill) */
 /* the label is an Off-White zip tie: locking head at the cursor end, ridged strap carrying the word, pointed tail.
    The strap and its tail slide out of the head (0 to 100%) over something you can use, and back in (100% to 0) when you leave it */
-.cur { --tie-dark: #b33f00; }
+.cur { --tie-dark: #8c140e; }
 .cur .c-pill {
   position: absolute; left: -8px; top: -12px; box-sizing: border-box; width: 16px;   /* the head sits on the mouse position */
   font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 1; color: #fff;
@@ -37,7 +37,7 @@
 .cur.is-down .c-pill { transform: scale(.88) rotate(-4deg); }
 @media (prefers-reduced-motion: reduce) { .cur, .cur .c-pill, .cur.has-label .c-pill { transition: none; } }
 
-/* desktop icon boxes: with the orange cursor the zip tie names them, so their black-and-white label stays closed on mouse hover (still opens for keyboard focus) */
+/* desktop icon boxes: with the red cursor the zip tie names them, so their black-and-white label stays closed on mouse hover (still opens for keyboard focus) */
 html.has-cur .switch button:hover:not(:focus-visible)::after,
 html.has-cur .story-link:hover:not(:focus-visible)::after,
 html.has-cur .info-btn:hover:not(:focus-visible)::after { max-width: 0; opacity: 0; margin-left: 0; padding-left: 0; padding-right: 0; }

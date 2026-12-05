@@ -1,0 +1,13 @@
+# Settings for pnpm, the tool that installs this site's packages.
+packages:
+  - '.'
+
+# pnpm only lets packages run setup scripts if they are approved here.
+# Astro needs these two to build the site and process images.
+# (Newer pnpm versions read the first list, pnpm 10 reads the second.)
+allowBuilds:
+  esbuild: true
+  sharp: true
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
