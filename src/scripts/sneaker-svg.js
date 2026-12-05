@@ -81,7 +81,7 @@ export function sneakerSVG(sp) {
 
   /* Off-White details */
   const zx = tongueX + 14, zy = yc + 4;
-  up.push(`<g transform="rotate(28 ${zx} ${zy})"><rect x="${zx-2}" y="${zy-3}" width="20" height="4" rx="2" fill="var(--tie, #e1251b)"/><rect x="${zx-5}" y="${zy-4.5}" width="5" height="7" rx="1" fill="var(--tie, #e1251b)"/></g>`);
+  up.push(`<g transform="rotate(28 ${zx} ${zy})"><rect x="${zx-2}" y="${zy-3}" width="20" height="4" rx="2" fill="var(--tie, #ff5a1f)"/><rect x="${zx-5}" y="${zy-4.5}" width="5" height="7" rx="1" fill="var(--tie, #ff5a1f)"/></g>`);
   if (sp.laceText) up.push(`<text x="${vampX-36}" y="${vampY-8}" transform="rotate(-24 ${vampX-36} ${vampY-8})" font-size="5" letter-spacing=".4" ${mono}>"SHOELACES"</text>`);
 
   return `<svg viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${up.join("")}</svg>`;

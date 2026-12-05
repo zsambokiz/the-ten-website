@@ -60,7 +60,7 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
 .g-num { position: absolute; top: 6px; right: 6px; z-index: 2; pointer-events: none; padding: 3px 6px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); line-height: 1; }
 .g-name .g-num { position: static; display: inline-block; margin-right: 8px; vertical-align: middle; }   /* the highlighted number sits in the name label, just before the name */
 /* keyboard focus (Tab) on the highlighted shoe, wheel and grid: "View the details" on a black zip tie, the same shape as the
-   red mouse one (cursor.css). The head stays put; the strap and its tail slide out of it on focus and back in on leaving.
+   orange mouse one (cursor.css). The head stays put; the strap and its tail slide out of it on focus and back in on leaving.
    It is black in light and dark mode; the faint light edge keeps it readable on black shoes and on the dark page */
 .g-cta {
   --tie: #111; --tie-dark: #6b6863;   /* ridges and slot are lighter than the strap here, or they would not show on black */
@@ -68,7 +68,7 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
   box-sizing: border-box; width: max-content; padding-left: 16px;
   transform: translate(-50%, -50%) rotate(-4deg);
   font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; line-height: 1; color: #fff;
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .6)) var(--float);   /* the light edge, then the same floating shadow as the red ties */
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .6)) var(--float);   /* the light edge, then the same floating shadow as the orange ties */
   opacity: 0; transition: opacity .1s .3s;   /* closing: the strap goes in first, then the head disappears */
 }
 .g-cta .zt {

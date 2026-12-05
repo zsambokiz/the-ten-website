@@ -95,7 +95,7 @@ body {
   object-fit: cover;   /* square crop centred on the whole face */
   filter: grayscale(1) contrast(1.05);
 }
-.avatar:focus-visible { outline: 2px solid #e1251b; outline-offset: 3px; border-color: #e1251b; }   /* keyboard focus (Tab): the zip tie red */
+.avatar:focus-visible { outline: 2px solid #ff6a13; outline-offset: 3px; border-color: #ff6a13; }   /* keyboard focus (Tab): the zip tie orange */
 .pop {
   position: absolute; top: calc(100% + 12px); left: 50%;
   width: 360px; margin: 0;

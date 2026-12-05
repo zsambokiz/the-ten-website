@@ -1,6 +1,6 @@
 import { inDragZone } from "./main.js";
 
-/* ---------- red cursor (mouse and touchpad only) ---------- */
+/* ---------- orange cursor (mouse and touchpad only) ---------- */
 (() => {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   document.documentElement.classList.add("has-cur");

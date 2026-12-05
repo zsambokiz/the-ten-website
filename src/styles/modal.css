@@ -95,8 +95,8 @@ dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
 }
 
 
-/* price: a red tag on a red Off-White zip tie, top left of the shoe photo, under the quoted label */
-.m-inner { --tie: #e1251b; --tie-dark: #8c140e; }   /* Off-White red plastic strap */
+/* price: a red tag on an orange Off-White zip tie, top left of the shoe photo, under the quoted label */
+.m-inner { --tie: #ff6a13; --tie-dark: #b33f00; }   /* Off-White orange plastic strap */
 .price {
   position: absolute; left: 100%; margin-left: -56px; top: 24px; z-index: 5;   /* hangs on the vertical divider, from the top of the screen */
   width: 112px; transform-origin: 50% 0;
@@ -110,7 +110,7 @@ dialog.modal::backdrop { background: var(--veil); backdrop-filter: blur(4px); }
   It turns back by exactly the tag's swing, around the same pivot (the top centre of .price), so the pin itself stays still */
 .ptag {
   position: relative; box-sizing: border-box; z-index: 2;
-  padding: 30px 12px 13px; background: var(--tie); color: #fff;   /* price mark in the brand red of the zip tie */
+  padding: 30px 12px 13px; background: var(--tie); color: #fff;   /* price mark in the brand orange of the zip tie */
   border-radius: 9px 9px 4px 4px;
   display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
   box-shadow: 0 8px 20px rgba(0,0,0,.15);

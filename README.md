@@ -4,7 +4,7 @@
 
 **Live:** [the-ten-story.zoltanzsamboki.dev](https://the-ten-story.zoltanzsamboki.dev)
 
-A design study. The page borrows its look from the collection itself: labels in "quotation marks", dashed construction lines, Helvetica, black and white, and the red of the zip tie.
+A design study. The page borrows its look from the collection itself: labels in "quotation marks", dashed construction lines, Helvetica, black and white, and the orange of the zip tie.
 
 ---
 
@@ -12,7 +12,7 @@ A design study. The page borrows its look from the collection itself: labels in 
 
 The idea came from the first article I read on the topic, a Sotheby's piece on "The Ten" that showed all ten shoes arranged in a ring, toes facing out. That ring became the core of the site. The page opens with the ring spinning, then it settles into a wheel the visitor turns one shoe at a time, like flipping through the collection.
 
-The only accent colour is the Off-White zip-tie red, `#e1251b`. Everything else is ink, paper and gray.
+The only accent colour is the Off-White zip-tie orange, `#ff6a13`. Everything else is ink, paper and gray.
 
 I worked on the project on 28 November 2026, five years to the day after Virgil Abloh's death.
 
@@ -28,14 +28,14 @@ I worked on the project on 28 November 2026, five years to the day after Virgil 
 |---|---|---|
 | What you see | Three shoes on a large arc: the highlighted one and its two neighbours | The whole ring of ten, the highlighted shoe pulled out at the top |
 | How it turns | Scroll, drag, or the arrow keys | Like the click wheel of an old iPod: put a finger on the ring and move it round the centre, forwards or back |
-| Feedback | An red cursor that names the action ("Drag", "View the details") | A tick for every shoe that passes, with a sound on/off button in the bottom right corner |
+| Feedback | An orange cursor that names the action ("Drag", "View the details") | A tick for every shoe that passes, with a sound on/off button in the bottom right corner |
 | Counter | `1/10` at the top | `1/10` in the middle of the dial |
 
 On a phone a small note with a curly dashed arrow points at the highlighted shoe: "Tap" for a closer look.
 
 ### Shoe details
 
-Tapping or clicking the highlighted shoe opens a pop-up with three photos (side, angled, sole), the shoe's group (Revealing or Ghosting), its story, and the 2017 retail price on an red zip-tie tag.
+Tapping or clicking the highlighted shoe opens a pop-up with three photos (side, angled, sole), the shoe's group (Revealing or Ghosting), its story, and the 2017 retail price on an orange zip-tie tag.
 
 ### Grid view
 
@@ -73,7 +73,7 @@ The Wheel/Grid switch lays out all ten shoes on one screen, numbered as in the o
 │   │                         # controls, cursor, grid, loader, responsive
 │   ├── scripts/
 │   │   ├── main.js           # wheel and phone dial, tick sound, grid, pop-ups, intro animation
-│   │   ├── cursor.js         # red cursor (mouse and touchpad only)
+│   │   ├── cursor.js         # orange cursor (mouse and touchpad only)
 │   │   └── sneaker-svg.js    # line drawings of the silhouettes
 │   └── data/shoes.js         # the ten shoes, their texts, the story photo cards
 ├── public/
