@@ -19,12 +19,11 @@
 .ld-fact div:last-child { font-weight: 700; }   /* the punchline ("Sold out in minutes. Resold for up to ten times retail.") in bold */
 .ld-fact div { margin: .35em 0; text-wrap: pretty; text-wrap: balance; }   /* when a line has to break, it breaks into even halves, never leaving one word alone (pretty is the fallback where balance is missing) */
 @property --ld-r { syntax: "<length>"; inherits: true; initial-value: 0px; }
-.ld-ring.settle img:not(:first-child) { --k: .64; }
 .ld-ring { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: transform, opacity; }
 .ld-ring img {
   position: absolute; left: 0; top: 0; height: auto; max-width: none;
   width: var(--ld-sw);
-  transform: translate(-50%, -50%) rotate(calc(var(--i) * 36deg)) translateY(calc((var(--ld-r) + var(--ld-lift, 0px)) * -1)) translateX(calc(var(--toe, 0) * var(--ld-sw) * var(--k, 1))) rotate(90deg) scale(var(--k, 1));
+  transform: translate(-50%, -50%) rotate(var(--ld-a, calc(var(--i) * 36deg))) translateY(calc((var(--ld-r) + var(--ld-lift, 0px)) * -1)) translateX(calc(var(--toe, 0) * var(--ld-sw) * var(--k, 1))) rotate(90deg) scale(var(--k, 1));
   transition: transform 3.4s cubic-bezier(.5,0,.2,1);
   filter: drop-shadow(14px 10px 10px var(--shadow));   /* same toe-end shadow as on the live wheel */
 }

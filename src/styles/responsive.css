@@ -120,9 +120,6 @@
 .sound:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .stage.is-loading ~ .sound { opacity: 0; }
 body.mode-grid .stage.ring ~ .sound { display: none; }
-/* the intro ring lands exactly on this ring: same small shoes, and the first one pulled out like the highlighted shoe */
-.stage.ring .ld-ring.settle img:not(:first-child) { --k: var(--ring-k, .48); }
-.stage.ring .ld-ring.settle img:first-child { --ld-lift: var(--ring-lift, 0px); }
 @media (max-width: 359px) {
   .headline .l1, body.mode-grid .headline .l1 { font-size: 11px; }
   .headline .l2, body.mode-grid .headline .l2 { font-size: 22px; }   /* small enough to leave a gap before "Read the story" beside it */

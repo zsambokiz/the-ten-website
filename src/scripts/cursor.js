@@ -14,6 +14,7 @@ import { inDragZone } from "./main.js";
   const stageEl = document.getElementById("stage");
   const modalEl = document.getElementById("modal"), storyEl = document.getElementById("story");
   let x = -100, y = -100, raf = 0;
+  let side = "r", want = "r", flipping = false;   /* which way the zip tie points: r (normal) or l ("Previous") */
 
   /* what the pill says over each kind of element; null = just the dot */
   function labelFor(t) {
@@ -27,6 +28,8 @@ import { inDragZone } from "./main.js";
     if (t.closest("#zoom")) return "Zoom out";
     if (t.closest("#m-zoom")) return t.closest("#m-zoom").classList.contains("is-on") ? "Zoom out" : "Zoom";
     if (t.closest("#m-img img")) return "Zoom";
+    if (t.closest("#m-prev")) return "Previous";
+    if (t.closest("#m-next")) return "Next";
     if (t.closest("dialog")) return null;
     /* the top-left icon boxes: the zip tie names them (their own black-and-white label stays for keyboard focus and phones) */
     if (t.closest(".story-link")) return "Read the story";
@@ -59,6 +62,22 @@ import { inDragZone } from "./main.js";
     const hand = storyEl.open && (grabbing || !!(t && t.closest && t.closest("#s-cards")));
     cur.classList.toggle("is-hand", hand); cur.classList.toggle("is-grabbing", grabbing);
     const l = hand ? null : labelFor(t);
+    /* "Previous" turns the zip tie round (see cursor.css). First the open strap goes back in and the tail on the right disappears,
+       then the tie turns and slides out to the left with its tail there; leaving it, the same in reverse */
+    want = l && t.closest("#m-prev, #s-prev") ? "l" : "r";
+    if (want !== side) {
+      if (!flipping) {
+        flipping = true;
+        const wasOpen = cur.classList.contains("has-label");
+        cur.classList.remove("has-label"); cur.classList.add("tail-off");
+        setTimeout(() => {
+          side = want; cur.classList.toggle("is-left", side === "l");
+          requestAnimationFrame(() => { cur.classList.remove("tail-off"); flipping = false; queue(); });
+        }, wasOpen ? 300 : 150);
+      }
+      return;
+    }
+    if (flipping) return;
     if (l) {
       const txt = pill.querySelector(".zt-in"), q = `"${l}"`;
       if (txt.textContent !== q) { txt.textContent = q; pill.style.setProperty("--zw", (16 + txt.offsetWidth) + "px"); }   /* full length of the zip tie for this word */

@@ -83,6 +83,10 @@ function showName(name) {
   };
   clearTimeout(nameTimer);
   if (!txt.textContent) { put(); return; }
+  if (document.getElementById("modal")?.open) {   /* the pop-up steps through the shoes: behind it the zip tie stays closed, only the name changes */
+    nowName.style.transition = "none"; put(); void nowName.offsetWidth; nowName.style.transition = "";
+    return;
+  }
   now.classList.remove("in");         /* 100% to 0 first */
   nameTimer = setTimeout(put, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300);
 }
@@ -297,17 +301,34 @@ function showCount(idx) { countNow.textContent = idx + 1; count.setAttribute("ar
 
 /* ---------- modal ---------- */
 const modal = document.getElementById("modal");
-function openModal(i) {
+let modalIdx = 0;   /* the shoe the pop-up shows */
+const viewsOf = s => { const key = s.src ? s.src.split("/").pop().split(".")[0] : ""; return s.src ? [1, 2, 3].map(n => `images/detail/${key}-${n}.jpg`) : []; };
+/* the photos of the shoes before and after the one on show are loaded and decoded ahead, so stepping to them never shows an empty column */
+const photoCache = new Map();
+function photo(src) {
+  if (!photoCache.has(src)) { const im = new Image(); im.src = src; photoCache.set(src, im.decode().catch(() => {})); }
+  return photoCache.get(src);
+}
+function preloadAround(i) { [-1, 1].forEach(d => viewsOf(SHOES[(i + d + N) % N]).forEach(photo)); }
+function fillModal(i, stepping) {
+  modalIdx = i;
   const s = SHOES[i];
   const n = String(i + 1).padStart(2, "0");
   document.getElementById("m-tag").textContent = `"${s.group.toUpperCase()}"`;
   const mImg = document.getElementById("m-img");
-  const setMain = src => { mImg.querySelector("img, .drawing")?.remove(); mImg.insertAdjacentHTML("afterbegin", `<img src="${src}" alt="${s.name}">`); };   /* keeps the zoom button */
+  /* the old photo stays until the new one is decoded, then they swap in one frame: the column is never empty. Not draggable, so a mouse can swipe it; keeps the zoom button */
+  const setMain = (src, dir) => {
+    const im = new Image(); im.src = src; im.alt = s.name; im.draggable = false;
+    const swap = () => { if (!im.isConnected && mImg.dataset.want === src) { mImg.querySelectorAll("img, .drawing").forEach(x => x.remove()); mImg.prepend(im); if (dir) slideIn(im, dir); } };
+    mImg.dataset.want = src;
+    if (!stepping && !mImg.querySelector("img")?.src.endsWith(src)) mImg.querySelectorAll("img, .drawing").forEach(x => x.remove());   /* opening: never show the last shoe's photo */
+    if (im.complete && im.naturalWidth) swap(); else im.decode().then(swap, swap);
+  };
   /* gallery: the three Farfetch views (side, angled, sole); the wheel cutout is not used here */
-  const key = s.src ? s.src.split("/").pop().split(".")[0] : "";
-  const views = s.src ? [1, 2, 3].map(n => `images/detail/${key}-${n}.jpg`) : [];
-  if (views.length) setMain(views[0]);
-  else { mImg.querySelector("img, .drawing")?.remove(); mImg.insertAdjacentHTML("afterbegin", `<div class="drawing">${sneakerSVG({ ...SPECS[s.name], group: s.group })}</div>`); }
+  const views = viewsOf(s);
+  if (views.length) setMain(views[0], stepping);
+  else { mImg.dataset.want = ""; mImg.querySelectorAll("img, .drawing").forEach(x => x.remove()); mImg.insertAdjacentHTML("afterbegin", `<div class="drawing">${sneakerSVG({ ...SPECS[s.name], group: s.group })}</div>`); }
+  preloadAround(i);
   document.getElementById("m-zoom").hidden = !views.length;   /* a drawing has nothing to zoom into */
   const th = document.getElementById("m-thumbs");
   th.innerHTML = views.map((v, k) =>
@@ -318,8 +339,8 @@ function openModal(i) {
     if (zoomOpen()) { zImg.src = b.dataset.src; if (zImg.complete) zoomLayout(); }   /* zoomed in: the new view shows zoomed too */
   }));
   document.getElementById("m-price").textContent = s.price ? "$" + s.price : "-";
-  const pr = document.querySelector(".price"), pin = pr.querySelector(".pin");   /* restart the swing each time, and the pin's counter-turn with it */
-  pr.style.animation = pin.style.animation = "none"; void pr.offsetWidth; pr.style.animation = pin.style.animation = "";
+  const pr = document.querySelector(".price"), pin = pr.querySelector(".pin");   /* restart the swing each time the pop-up opens, and the pin's counter-turn with it; stepping to another shoe inside it, the tag only changes its price */
+  if (!stepping) { pr.style.animation = pin.style.animation = "none"; void pr.offsetWidth; pr.style.animation = pin.style.animation = ""; }
   document.getElementById("m-num").textContent = `${String(numOf(s) || i + 1).padStart(2, "0")} / 10  ·  c. 2017`;
   const nameEl = document.getElementById("m-name");
   nameEl.textContent = `"${s.name}"`;
@@ -327,9 +348,54 @@ function openModal(i) {
   document.getElementById("m-note").textContent =
     (s.note ? s.note + " " : "") + (s.group === "Revealing" ? REVEALING : GHOSTING);
   closeZoom(true);
+}
+function openModal(i) {
+  fillModal(i);
   modal.showModal();
   requestAnimationFrame(() => modal.classList.add("is-open"));
 }
+/* the arrows, a swipe on the photo or the Left / Right keys step to the shoe before or after, in the pop-up itself.
+   Behind the veil the wheel (or the grid) quietly follows: the same shoe is highlighted when the pop-up closes, without a tick */
+/* the new shoe slides in from the side it comes from. The photo itself is moved, not its column: fading the column would cut the photo off
+   from the page behind it, and its white background (blended away with multiply) would show while it moves */
+function slideIn(el, dir) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.animate([{ opacity: 0, transform: `translateX(${dir * 40}px)` }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,.8,.25,1)" });
+}
+let stepRun = 0;
+async function modalStep(dir) {
+  if (!modal.open) return;
+  const run = ++stepRun, i = (modalIdx + dir + N) % N;
+  modalIdx = i;   /* a second quick press goes on from here */
+  const first = viewsOf(SHOES[i])[0];
+  if (first) await photo(first);   /* the new photo is ready before the old one goes: nothing flashes through */
+  if (run !== stepRun || !modal.open) return;
+  fillModal(i, dir);
+  lastIdx = i;   /* silent: render() ticks only when the shoe changes from lastIdx */
+  step += ((i - currentIdx() + N + N / 2) % N) - N / 2; render();   /* by the shortest way to the shoe on show, so quick presses that skipped a photo still line up */
+  if (mode === "grid") renderGrid();
+  modal.querySelectorAll(".m-text > :not(.m-close)").forEach(el => slideIn(el, dir));   /* the text slides; the close button stays put. The photo slides as it swaps in (fillModal) */
+}
+document.getElementById("m-prev").addEventListener("click", e => { e.stopPropagation(); modalStep(-1); });
+document.getElementById("m-next").addEventListener("click", e => { e.stopPropagation(); modalStep(1); });
+modal.addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  if (zoomOpen()) return;
+  e.preventDefault(); modalStep(e.key === "ArrowRight" ? 1 : -1);
+});
+/* swipe: a quick sideways drag across the left column (not while zoomed in, where a drag looks around the photo) */
+let mSwipe = null;
+const mVisual = modal.querySelector(".m-visual");
+mVisual.addEventListener("pointerdown", e => { if (!zoomOpen() && !e.target.closest("button")) mSwipe = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
+mVisual.addEventListener("pointerup", e => {
+  if (!mSwipe || mSwipe.id !== e.pointerId) return;
+  const dx = e.clientX - mSwipe.x, dy = e.clientY - mSwipe.y, fast = performance.now() - mSwipe.t < 700;
+  mSwipe = null;
+  if (fast && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { mSwiped = true; setTimeout(() => { mSwiped = false; }, 400); modalStep(dx < 0 ? 1 : -1); }
+});
+mVisual.addEventListener("pointercancel", () => { mSwipe = null; });
+let mSwiped = false;   /* a swipe that ends on the photo must not also zoom into it */
+mVisual.addEventListener("click", e => { if (mSwiped) { mSwiped = false; e.stopPropagation(); } }, true);
 /* desktop and tablets: the "i" box opens the hint (hover does too, in CSS); a click elsewhere, Escape or the grid view closes it */
 const infoBtn = document.getElementById("info-btn");
 const setInfo = open => infoBtn.setAttribute("aria-expanded", String(open));
@@ -810,6 +876,23 @@ window.addEventListener("click", e => {
   const rTight = sw * 0.88;                        /* shoes nearly touching, like the photo */
   ring.style.setProperty("--ld-r", rTight + "px");
   ring.style.setProperty("--ld-sw", sw + "px");   /* same size the shoes have on the live wheel */
+  /* the landing: every ring shoe ends exactly on its live twin - the same angle round the wheel, the same size and the same distance
+     from the centre - read off the live wheel (half circle, full ring or the old three), so the hand-over to the real wheel shows no jump.
+     Shoes the live wheel does not show (half circle: the five at the back) fade out on the way */
+  function landOnWheel() {
+    const imgs = [...ring.querySelectorAll("img")];
+    slots.forEach((el, i) => {
+      const im = imgs[i], live = el.querySelector(".shoe.drawn > img"), shoe = el.querySelector(".shoe");
+      if (!im || !live) return;
+      const m = new DOMMatrix(getComputedStyle(shoe).transform), k = Math.hypot(m.a, m.b);   /* the shoe's size on the wheel (.8, 1.12 ...) */
+      let a = parseFloat(el.style.getPropertyValue("--a")) || 0;
+      a += Math.round((i * 36 - a) / 360) * 360;   /* the same angle, taken the short way from where the ring has it */
+      im.style.setProperty("--ld-a", a + "deg");
+      im.style.setProperty("--k", k * live.offsetWidth / sw);
+      im.style.setProperty("--ld-lift", -m.f + "px");   /* phones: the highlighted shoe sits a little further out */
+      if (getComputedStyle(el).visibility !== "visible") anims.push(im.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, delay: 600, fill: "forwards" }));
+    });
+  }
   const outer = rTight + sw * 0.5;
   const s1 = 0.33 * Math.min(W, H) / outer;          /* first ring: about two-thirds of the short side */
   const T = (x, y, rot, sc) => `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${sc})`;
@@ -873,7 +956,7 @@ window.addEventListener("click", e => {
     /* the ring opens out to the wheel radius (transition on the images) */
     /* the heading and portrait come in as the ring settles (artboard 2) */
     timers.push(setTimeout(() => stage.classList.add("show-head"), D * .72));
-    timers.push(setTimeout(() => { ring.classList.add("settle"); ring.style.setProperty("--ld-r", r + "px"); }, D * .5));
+    timers.push(setTimeout(() => { ring.classList.add("settle"); ring.style.setProperty("--ld-r", r + "px"); landOnWheel(); }, D * .5));
     a.finished.then(() => {
       stage.classList.remove("is-loading");        /* real wheel fades in over the ring */
       anims.push(ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: "forwards" }));   /* a quick hand-over to the real wheel */
