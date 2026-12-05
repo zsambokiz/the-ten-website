@@ -26,8 +26,17 @@
   opacity: 0; visibility: hidden;
   transition: --a .7s cubic-bezier(.22,.8,.25,1), opacity .5s, visibility 0s linear .5s;
 }
-/* only three on show: the highlighted shoe and its two neighbours */
-.slot.is-active, .slot.is-near {
+/* half circle, "spin and fade": the whole wheel spins as one piece (--wrot, set in main.js), all shoes move together;
+   the ones leaving the five on show fade out, the ones arriving fade in. Shadows follow the shoe's real angle (--a + --wrot) */
+@property --wrot { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.stage.half .wheel { transition: rotate .7s cubic-bezier(.22,.8,.25,1), opacity .8s ease, scale .7s cubic-bezier(.22,.8,.25,1); z-index: 2; }   /* a turned wheel is its own layer, so it needs its own z-index: 2, after the heading (also 2) in the page, keeps "The Ten" behind the shoes; the name label (3) stays on top */
+.stage.half:not(.ring) .slot {   /* outweighs the shadow-direction rule further down */
+  --ux: calc(.447 * cos(90deg + var(--a) + var(--wrot)) + .894 * sin(90deg + var(--a) + var(--wrot)));
+  --uy: calc(.894 * cos(90deg + var(--a) + var(--wrot)) - .447 * sin(90deg + var(--a) + var(--wrot)));
+}
+@media (prefers-reduced-motion: reduce) { .stage.half .wheel { transition: none; } }
+/* only three on show: the highlighted shoe and its two neighbours (half circle: five, see main.js) */
+.slot.is-active, .slot.is-near, .stage.half .slot.is-arc {
   opacity: 1; visibility: visible;
   transition: --a .7s cubic-bezier(.22,.8,.25,1), opacity .5s .1s, visibility 0s;
 }
@@ -81,6 +90,11 @@
 .slot.is-active .shoe.drawn > img { transform: translate(calc(-50% + var(--toe, 0) * var(--shoe-len, 0px)), -50%) rotate(90deg); }
 /* previous and next: in colour, smaller (64%) */
 .slot .shoe.drawn { transform: scale(.64); opacity: 1; }   /* 75% then 15% smaller again */
+.stage.half .slot .shoe.drawn { transform: scale(.8); }   /* half circle: the four side shoes are bigger, closer to the highlighted one */
+/* half circle: the highlighted shoe is 12% bigger again; it may reach into "The Ten" heading a little (the wheel sits in front of it) */
+.stage.half .slot.is-active .shoe.drawn,
+.stage.half .slot.is-active .hit:hover .shoe.drawn,
+.stage.half .slot.is-active .hit:focus-visible .shoe.drawn { transform: scale(1.12); }
 /* hover: 10% bigger, same angle; the orange cursor says "View the details" (the black overlay now shows only for keyboard focus) */
 .slot.is-active .hit:hover .shoe.drawn > img,
 .slot.is-active .hit:focus-visible .shoe.drawn > img { transform: translate(calc(-50% + var(--toe, 0) * var(--shoe-len, 0px)), -50%) rotate(90deg) scale(1.1); }   /* gentle zoom */
@@ -116,6 +130,8 @@
   font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
   --tie: #ff6a13; --tie-dark: #b33f00;
 }
+/* half circle: the name label sits at the centre of the circle (main.js works out --half-name, its height above the screen bottom) */
+.stage.half .now { bottom: var(--half-name, calc(var(--bar, 40px) + env(safe-area-inset-bottom, 0px))); }
 /* the name sits in a paper label, so it stays readable when the shoe zooms over it */
 .now span { display: inline-block; vertical-align: middle; padding: 6px 12px; background: var(--offwhite); transform: translateY(110%); opacity: 0; }
 /* small prev / next arrows either side of the name, same flat dashed style as the keycaps */
@@ -165,12 +181,13 @@
   .now span.now-name { padding-top: .4em; padding-bottom: .4em; }
 }
 
-/* hit area: only the highlighted shoe is clickable */
+/* hit area: the highlighted shoe opens its details; its two neighbours turn the wheel (all ten on the phone ring) */
 .slot .hit {
   all: unset; box-sizing: border-box; position: absolute; inset: 0;
   display: block; cursor: default; pointer-events: none;
 }
 .slot.is-active .hit { pointer-events: auto; cursor: pointer; }
+.slot.is-near .hit, .stage.half .slot.is-arc .hit { pointer-events: auto; cursor: pointer; }   /* desktop arc: the two neighbours can be clicked; a click turns that shoe to the middle */
 .stage.ring .slot .hit { pointer-events: auto; }   /* phones (full ring): every shoe can be tapped; a tap turns it to the top */
 .slot .hit:focus-visible .shoe { outline: none; }
 .slot .shoe { position: relative; overflow: hidden; }

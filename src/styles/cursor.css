@@ -34,13 +34,21 @@
   background: var(--tie); clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .cur.has-label .c-pill { width: var(--zw, 16px); }
+/* story photos: an orange hand (open = you can grab, closed = holding a card), centred on the mouse */
+.cur .c-hand { display: none; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; }
+.cur .c-hand svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cur .c-hand .h-closed, .cur.is-grabbing .c-hand .h-open { display: none; }
+.cur.is-grabbing .c-hand .h-closed { display: block; }
+.cur.is-hand .c-pill { display: none; }
+.cur.is-hand .c-hand { display: block; }
 .cur.is-down .c-pill { transform: scale(.88) rotate(-4deg); }
 @media (prefers-reduced-motion: reduce) { .cur, .cur .c-pill, .cur.has-label .c-pill { transition: none; } }
 
 /* desktop icon boxes: with the orange cursor the zip tie names them, so their black-and-white label stays closed on mouse hover (still opens for keyboard focus) */
 html.has-cur .switch button:hover:not(:focus-visible)::after,
 html.has-cur .story-link:hover:not(:focus-visible)::after,
-html.has-cur .info-btn:hover:not(:focus-visible)::after { max-width: 0; opacity: 0; margin-left: 0; padding-left: 0; padding-right: 0; }
+html.has-cur .info-btn:hover:not(:focus-visible)::after,
+html.has-cur .sound:hover:not(:focus-visible)::after { max-width: 0; opacity: 0; margin-left: 0; padding-left: 0; padding-right: 0; }
 
 /* no zip tie during the intro animation: the plain system pointer until the wheel is in (Zoltan) */
 html.has-cur:has(.stage.is-loading), html.has-cur:has(.stage.is-loading) * { cursor: auto !important; }

@@ -40,4 +40,5 @@
 .stage.is-loading .wheel, .stage.is-loading .now { opacity: 0; }
 .stage .headline, .stage .profile { transition: opacity 1.4s ease; }
 .stage .wheel, .stage .now { transition: opacity .8s ease; }
+.stage .wheel { transition: opacity .8s ease, scale .7s cubic-bezier(.22,.8,.25,1); }   /* back from the grid: zooms in from 70% to its size while it fades in (main.js) */
 .stage.is-loading { cursor: default; }

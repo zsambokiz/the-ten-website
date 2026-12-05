@@ -4,6 +4,8 @@
 .headline, .profile { transition: top .6s cubic-bezier(.22,.8,.25,1), left .6s cubic-bezier(.22,.8,.25,1), right .6s cubic-bezier(.22,.8,.25,1); }
 .headline .l1, .headline .l2 { transition: font-size .6s cubic-bezier(.22,.8,.25,1); }
 .avatar { transition: transform .35s cubic-bezier(.22,.8,.25,1), width .6s, height .6s; }
+/* Wheel <-> Grid: main.js switches the layout with these transitions off, then glides the heading lines and the portrait from where they were */
+body.head-flip .headline, body.head-flip .headline .l1, body.head-flip .headline .l2, body.head-flip .profile { transition: none !important; }
 /* grid: the two-line heading and the profile image in one row, top right corner, heading right-aligned (the image sits at the far right) */
 body.mode-grid { --gh1: clamp(14px, 1.9vw, 27px); --gh2: clamp(30px, 4.4vw, 63px); --gtop: calc(16px + env(safe-area-inset-top, 0px)); --gav: calc((var(--gh1) + var(--gh2)) * .86); }   /* portrait as tall as the two heading lines */
 body.mode-grid .headline { top: var(--gtop); left: var(--gl); right: calc(var(--gr) + var(--gav) + 14px); text-align: right; padding-left: 0; padding-right: 0; }
@@ -17,6 +19,9 @@ body.mode-grid .stage { cursor: default; }
 /* wheel and grid cross-fade; nothing snaps */
 .wheel, .now, .hint, .grid-view { transition: opacity .55s ease, visibility 0s linear 0s; }
 body.mode-grid .wheel, body.mode-grid .now, body.mode-grid .hint { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .55s ease, visibility 0s linear .55s; }
+/* Wheel -> Grid: the whole wheel (circle and shoes) grows from its centre as it fades out; Grid -> Wheel: it zooms in from 70% to its size as it fades in (main.js).
+   scale, not transform, so the turned wheel's rotate is kept. Weighted to beat the half-circle study and phone ring rules */
+body.mode-grid .stage .wheel { scale: 1.4; transition: opacity .55s ease, scale .7s cubic-bezier(.3,.6,.3,1), visibility 0s linear .7s; }
 .grid-view { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .55s ease, visibility 0s linear .55s; }
 body.mode-grid .grid-view { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .55s ease .15s, visibility 0s linear 0s; }
 .grid-view {
@@ -168,3 +173,19 @@ body:not(.mode-grid) .grid-view { --gtop: calc(16px + env(safe-area-inset-top, 0
   body.mode-grid .grid-view, body:not(.mode-grid) .grid-view { --gt: calc(162px + env(safe-area-inset-top, 0px)); }
 }
 /* end of TEST */
+
+/* ---------- EXPERIMENT ?full (main.js adds html.exp-full): desktop and tablets show the full ring in the middle of the screen,
+   the 1/10 counter in its centre, and the heading and portrait in the top right corner, where the grid view has them ---------- */
+@media (min-width: 641px) {
+  html.exp-full body { --gh1: clamp(14px, 1.9vw, 27px); --gh2: clamp(30px, 4.4vw, 63px); --gtop: calc(16px + env(safe-area-inset-top, 0px)); --gav: calc((var(--gh1) + var(--gh2)) * .86); }
+  html.exp-full .headline { top: var(--gtop); left: var(--gl); right: calc(var(--gr) + var(--gav) + 14px); text-align: right; padding-left: 0; padding-right: 0; }
+  html.exp-full .headline .l1 { font-size: var(--gh1); }
+  html.exp-full .headline .l2 { font-size: var(--gh2); }
+  html.exp-full .profile { left: auto; right: var(--gr); transform: none; top: var(--gtop); }
+  html.exp-full .avatar { width: var(--gav); height: var(--gav); }
+  html.exp-full .pop { left: auto; right: 0; transform: translateX(0) translateY(-8px) scale(.9); transform-origin: 100% 0; }
+  html.exp-full .profile:hover .pop, html.exp-full .profile:focus-within .pop { transform: translateX(0) translateY(0) rotate(-4deg) scale(1); }
+  html.exp-full .stage.ring ~ .count { font-size: 18px; }   /* the counter in the middle of the ring */
+  html.exp-full .stage.ring .tip { display: none; }   /* the phones' "tap" arrow */
+  html.exp-full body.mode-grid .stage.ring ~ .sound { display: flex; }   /* the sound box stays in the column */
+}

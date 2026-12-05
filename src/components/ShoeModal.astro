@@ -37,8 +37,20 @@
           <span class="p-s">USD · 2017</span>
         </div>
       </div>
-      <div id="m-img"></div>
+      <div id="m-img">
+        <!-- zoom: centred above the shoe; zooms the photo inside this column (#zoom below), and back out; the photo itself zooms in too -->
+        <button class="m-zoom" id="m-zoom" type="button" aria-label="Zoom into the photo">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+            <g class="ic"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4L14 14M5 7h4"/><path class="zi-plus" d="M7 5v4"/></g>
+          </svg>
+        </button>
+      </div>
       <div class="m-thumbs" id="m-thumbs" aria-label="More views"></div>
+      <!-- the zoomed photo: fills this left column (the price tag stays on top). Move the mouse (or drag a finger) to look around; a click, the zoom box or Escape zooms back out -->
+      <div class="m-zv" id="zoom" hidden>
+        <img id="z-img" alt="" draggable="false">
+        <span class="z-hint" aria-hidden="true">"Move to look around"  ·  "Click to zoom out"</span>
+      </div>
     </div>
     <div class="m-text">
       <button class="m-close" id="m-close" type="button">Close ×</button>

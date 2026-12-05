@@ -75,7 +75,7 @@
 .stage.ring .slot { opacity: 1; visibility: visible; }
 .stage.ring ~ .count { top: var(--ring-cy, 50%); left: 50%; right: auto; transform: translate(-50%, -50%); min-height: 0; font-size: 13px; pointer-events: none; }
 .stage.ring ~ .count .c-now { color: var(--ink-soft); }   /* the 1/10 counter, in the middle of the dial (fit() measures the centre) */
-.stage.ring .wheel { transition: rotate .7s cubic-bezier(.22,.8,.25,1); }   /* the ring turns as one piece: all ten shoes move together */
+.stage.ring .wheel { transition: rotate .7s cubic-bezier(.22,.8,.25,1), opacity .8s ease, scale .7s cubic-bezier(.22,.8,.25,1); }   /* the ring turns as one piece: all ten shoes move together */
 @media (prefers-reduced-motion: reduce) { .stage.ring .wheel { transition: none; } }
 .stage.ring.is-dialing .wheel { transition: none; }   /* a finger is turning the dial: the ring follows it directly */
 .stage.ring .slot .shoe.drawn { transform: scale(var(--ring-k, .48)); }
@@ -224,9 +224,10 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .switch button:focus-visible, .story-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 }
 
-/* ---------- desktop and tablets: four icon boxes in the top left corner ----------
+/* ---------- desktop and tablets: five icon boxes in the top left corner ----------
      [Dark / Light mode]      the mode you are not in
      [Grid / Wheel view]      the view you are not in
+     [Sound off / on]         the tick of the wheel
      [Read the story]         book icon (same as the phone menu)
      [i] Navigation           opens the "scroll or drag" hint under it
    Hover or keyboard focus slides the label out to the right of the box (no orange cursor label on these). On screens wider than 1440px the corner items stay at the
@@ -234,10 +235,10 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
 @media (min-width: 641px) {
   :root { --area: max(1440px, min(100vw, 160vh));   /* 1440px, or wider on big screens, in step with the wheel */
     --cl: calc(max(0px, (100vw - var(--area)) / 2) + var(--gl)); --cr: calc(max(0px, (100vw - var(--area)) / 2) + var(--gr)); }
-  /* the "i" box, fourth in the column; the hint opens under it on hover, click or keyboard focus */
+  /* the "i" box, fifth in the column; the hint opens under it on hover, click or keyboard focus */
   .info-btn {
     all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center;
-    position: fixed; z-index: 30; top: calc(16px + 138px + env(safe-area-inset-top, 0px)); left: var(--cl); margin-left: 8px;
+    position: fixed; z-index: 30; top: calc(16px + 184px + env(safe-area-inset-top, 0px)); left: var(--cl); margin-left: 8px;
     color: var(--ink-soft); transition: opacity .5s, color .2s;
   }
   .info-btn svg {   /* the icon box, same as the three above */
@@ -250,7 +251,7 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .stage.is-loading ~ .info-btn { opacity: 0; }
   body.mode-grid .info-btn { opacity: 0; visibility: hidden; }   /* the hint is about the wheel */
   .hint {
-    left: var(--cl); right: auto; margin: 0 0 0 8px; top: calc(16px + 184px + env(safe-area-inset-top, 0px));   /* under the "i" box */
+    left: var(--cl); right: auto; margin: 0 0 0 8px; top: calc(16px + 230px + env(safe-area-inset-top, 0px));   /* under the "i" box */
     align-items: flex-start; text-align: left;
     padding: 10px 12px; border: 1px dashed var(--ink-soft); background: var(--paper);
     opacity: 0; visibility: hidden; transform: translateY(-4px);
@@ -266,7 +267,19 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .switch { border: 0; background: none; font-size: 0; }
   .switch.theme { top: var(--t0); }
   .switch:not(.theme) { top: calc(var(--t0) + 46px); }   /* 38px box + 8px gap */
-  .story-link, body.mode-grid .story-link { top: calc(var(--t0) + 92px); }
+  .story-link, body.mode-grid .story-link { top: calc(var(--t0) + 138px); }
+  /* the sound box, third in the column, under Wheel/Grid (shown in both views, so the column has no gap) */
+  .sound, .stage.ring ~ .sound {
+    all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center;
+    position: fixed; z-index: 30; top: calc(16px + 92px + env(safe-area-inset-top, 0px)); left: var(--cl); margin-left: 8px;
+    color: var(--ink-soft); transition: opacity .5s, color .2s;
+  }
+  .sound svg, .stage.ring ~ .sound svg { display: block; box-sizing: content-box; width: 14px; height: 14px; padding: 11px; border: 1px dashed var(--ink-soft); background: var(--paper); }
+  .sound:hover, .sound:focus-visible { color: var(--ink); }
+  .sound:focus-visible { outline: 0; }
+  .sound:focus-visible svg { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .sound::after { content: "Sound off"; }   /* the label says what a click does, like the boxes above */
+  .sound[aria-pressed="false"]::after { content: "Sound on"; }
   .switch button[aria-pressed="true"] { display: none; }   /* only the option a click switches to */
   .switch button, .switch button + button, .story-link, body.mode-grid .story-link {
     display: flex; flex-direction: row; align-items: center; gap: 0;   /* icon box on the left, label on its right */
@@ -279,7 +292,7 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   }
   .story-link .sl-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* read out, not shown */
   /* the label, hidden until hover or keyboard focus */
-  .switch button::after, .story-link::after, body.mode-grid .story-link::after, .info-btn::after {
+  .switch button::after, .story-link::after, body.mode-grid .story-link::after, .info-btn::after, .sound::after {
     display: block; overflow: hidden; white-space: nowrap; width: auto; height: auto; max-width: 0; opacity: 0; margin-left: 0; padding: 3px 0;
     background: var(--paper); color: var(--ink);
     font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
@@ -289,21 +302,21 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .switch button:hover::after, .switch button:focus-visible::after,
   .story-link:hover::after, .story-link:focus-visible::after,
   body.mode-grid .story-link:hover::after, body.mode-grid .story-link:focus-visible::after,   /* grid: outrank the closed grid label above */
-  .info-btn:hover::after, .info-btn:focus-visible::after { width: auto; max-width: 160px; opacity: 1; margin-left: 8px; padding: 3px 6px; }
+  .info-btn:hover::after, .info-btn:focus-visible::after, .sound:hover::after, .sound:focus-visible::after { width: auto; max-width: 160px; opacity: 1; margin-left: 8px; padding: 3px 6px; }
   .switch button:focus-visible, .story-link:focus-visible { outline: 0; }
   .switch button:focus-visible svg, .story-link:focus-visible .sl-book { outline: 2px solid var(--ink); outline-offset: 2px; }
   /* mouse hover: the box fills with the ink colour, the icon turns the page colour and moves a little (the sun and moon also turn).
      Only with a mouse: on touch screens a tap would leave the box filled */
-  .switch svg, .story-link .sl-book, .info-btn svg { overflow: visible; transition: background-color .2s, border-color .2s, color .2s; }   /* visible: the bigger hover icon is not cut off at its edges */
-  .switch .ic, .story-link .ic, .info-btn .ic { transform-box: view-box; transform-origin: 50% 50%; transition: transform .35s cubic-bezier(.22,.8,.25,1); }
+  .switch svg, .story-link .sl-book, .info-btn svg, .sound svg { overflow: visible; transition: background-color .2s, border-color .2s, color .2s; }   /* visible: the bigger hover icon is not cut off at its edges */
+  .switch .ic, .story-link .ic, .info-btn .ic, .sound .ic { transform-box: view-box; transform-origin: 50% 50%; transition: transform .35s cubic-bezier(.22,.8,.25,1); }
   @media (hover: hover) {
-    .switch button:hover svg, .story-link:hover .sl-book, .info-btn:hover svg { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-    .switch button:hover .ic, .story-link:hover .ic, .info-btn:hover .ic { transform: scale(1.18); }
+    .switch button:hover svg, .story-link:hover .sl-book, .info-btn:hover svg, .sound:hover svg { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .switch button:hover .ic, .story-link:hover .ic, .info-btn:hover .ic, .sound:hover .ic { transform: scale(1.18); }
     .switch button[data-theme="light"]:hover .ic { transform: rotate(45deg) scale(1.18); }
     .switch button[data-theme="dark"]:hover .ic { transform: rotate(-25deg) scale(1.18); }
   }
   @media (prefers-reduced-motion: reduce) {   /* the colours still change, nothing moves */
-    .switch button .ic, .story-link .ic, .info-btn .ic { transform: none !important; transition: none; }
+    .switch button .ic, .story-link .ic, .info-btn .ic, .sound .ic { transform: none !important; transition: none; }
   }
   .switch button[data-mode="wheel"]::after { content: "Wheel view"; }
   .switch button[data-mode="grid"]::after { content: "Grid view"; }
@@ -312,13 +325,13 @@ body.mode-grid .stage.ring ~ .sound { display: none; }
   .story-link::after, body.mode-grid .story-link::after { content: "Read the story"; }
   .info-btn::after { content: "Navigation"; }
   /* keyboard focus (Tab): an orange right arrow (the zip tie orange) right after the label, on the same background as the label. Drawn as a picture, so screen readers do not read it out */
-  .switch button::after, .story-link::after, .info-btn::after { order: 1; }
-  .switch button::before, .story-link::before, .info-btn::before {
+  .switch button::after, .story-link::after, .info-btn::after, .sound::after { order: 1; }
+  .switch button::before, .story-link::before, .info-btn::before, .sound::before {
     content: ""; order: 2; flex: none; align-self: center; width: 0; height: 18px; opacity: 0;
     background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23ff6a13' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 6h9M7 2.5 10.5 6 7 9.5'/%3E%3C/svg%3E") 50% 50% / 12px 12px no-repeat;
     transition: width .3s cubic-bezier(.22,.8,.25,1), opacity .2s;
   }
-  .switch button:focus-visible::before, .story-link:focus-visible::before, .info-btn:focus-visible::before { width: 20px; opacity: 1; }
+  .switch button:focus-visible::before, .story-link:focus-visible::before, .info-btn:focus-visible::before, .sound:focus-visible::before { width: 20px; opacity: 1; }
 }
 /* phones on their side: the hint is hidden, so no "i" box either */
 @media (orientation: landscape) and (max-height: 500px) { .info-btn { display: none; } }

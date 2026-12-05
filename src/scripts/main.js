@@ -11,6 +11,21 @@ const narrowMQ = matchMedia("(max-width: 599px)");
 const ringMQ = matchMedia("(max-width: 640px) and (orientation: portrait)");
 ringMQ.addEventListener("change", () => { if (typeof fit === "function") fit(); if (typeof render === "function") render(); });
 let SPREAD = narrowMQ.matches ? SPREAD_NARROW : SPREAD_WIDE;
+/* half circle: on every screen except phones held upright (the full ring), the wheel shows the top half of its circle,
+   five shoes show at once, 30deg apart (HALF_GAP), on a wheel that turns as one piece. Phones held upright keep the full ring */
+const tallScreenMQ = matchMedia("(orientation: portrait)");
+/* EXPERIMENT ?full (e.g. localhost:3108/?full): on desktop too, the full ring of ten in the middle of the screen with the 1/10 counter in its centre,
+   and the heading and portrait in the top right corner (as in the grid view). Without ?full nothing changes */
+const FULL_EXP = new URLSearchParams(location.search).has("full");
+if (FULL_EXP) document.documentElement.classList.add("exp-full");
+const isRing = () => ringMQ.matches || FULL_EXP;
+/* EXPERIMENT ?old (e.g. localhost:3108/?old): the first version on desktop and tablets, three shoes on a wide arc (the highlighted one and its two neighbours) */
+const OLD_EXP = new URLSearchParams(location.search).has("old");
+const halfArc = () => !isRing() && !OLD_EXP;   /* the default: half of the circle, five shoes */
+/* half circle: the five on show sit 30deg apart (closer than a tenth of the circle, 36deg). The wheel still turns as one piece: each shoe keeps
+   its place on it while it is on show; only the hidden ones at the bottom, out of sight, are moved round to the other side */
+const HALF_GAP = 30;
+tallScreenMQ.addEventListener("change", () => { if (typeof fit === "function") fit(); if (typeof render === "function") render(); });
 document.getElementById("stage").style.setProperty("--spread", SPREAD + "deg");
 narrowMQ.addEventListener("change", e => {
   SPREAD = e.matches ? SPREAD_NARROW : SPREAD_WIDE;
@@ -35,7 +50,9 @@ const slots = SHOES.map((s, i) => {
     </button>`;
   el.querySelector(".hit").addEventListener("click", () => {
     if (el.classList.contains("is-active")) openModal(i);
-    else if (ringMQ.matches) turnTo(i);   /* phones (full ring): tapping any other shoe turns the dial until that shoe is the highlighted one */
+    else if (isRing()) turnTo(i);   /* phones (full ring): tapping any other shoe turns the dial until that shoe is the highlighted one */
+    else if (halfArc() && el.classList.contains("is-arc")) { const idx = currentIdx(); turn(((i - idx + N + N / 2) % N) - N / 2); }   /* half circle: any shoe on show turns to the middle */
+    else if (el.classList.contains("is-near")) turn(Math.sign(parseFloat(el.style.getPropertyValue("--rel"))));   /* desktop arc: the shoe left or right of the highlighted one turns the wheel one step to bring it to the middle; it never opens the details */
   });
   wheel.appendChild(el);
   return el;
@@ -79,6 +96,7 @@ const headLine2 = document.querySelector(".headline .l2");
 const tallScreen = matchMedia("(orientation: portrait)");   /* phones and tablets held upright: the shoe is centred under the heading */
 const themeSwitch = document.querySelector(".switch.theme");
 function fit() {
+  if (document.body.classList.contains("mode-grid")) return;   /* the grid's small heading would make the (hidden) wheel's shoes grow: keep the wheel as it was */
   const H = stage.clientHeight, W = stage.clientWidth;
   const headBottom = headLine2.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
   const k = Math.max(1, Math.min(W / 1440, H / 900));   /* past 1440x900 the composition scales up as one (CSS uses the same rule) */
@@ -91,9 +109,32 @@ function fit() {
     len = Math.max(160, Math.min(W * .85, avail * .92, 800));   /* 25% bigger than before (was .68 / .85 / 640) */
     rise = H - (headBottom + avail / 2);
   }
-  stage.classList.toggle("ring", ringMQ.matches);
+  stage.classList.toggle("ring", isRing());
+  stage.classList.toggle("half", halfArc());
   stage.style.removeProperty("--r");
-  if (ringMQ.matches) {
+  stage.style.removeProperty("--half-name");
+  if (halfArc()) {
+    /* half circle (desktop and tablets): five shoes on show, 30deg apart. The outer two (1st and 5th, 60deg out) always sit just above the
+       bottom of the screen. The highlighted shoe gets the full desktop size (400px at 1440x900) and its place under the heading when the
+       screen is wide enough; on narrower screens the circle is limited by the width, the shoes shrink with it and the highlighted shoe sits lower,
+       so the outer shoes stay at the bottom. rise = the highlighted shoe's centre above the screen bottom, low = the outer shoes' centre above it */
+    const c72 = Math.cos(2 * HALF_GAP * Math.PI / 180), s72 = Math.sin(2 * HALF_GAP * Math.PI / 180);   /* the outer shoes' angle (60deg) */
+    const Lcap = 470 * k;   /* bigger than the old arc's 400px: the half circle is about the shoes */
+    let L = Lcap, r = 0, low = 0;
+    for (let n = 0; n < 12; n++) {   /* size and circle depend on each other: settle them together (converges in a few rounds) */
+      low = nameRoom * .4 + L * .22;
+      r = (H - headBottom - gap - L * .22 - low) / (1 - c72);   /* as big as the height allows */
+      r = Math.max(80, Math.min(r, (W / 2 - 16 - L * .42) / s72));   /* ...and the width: the outer shoes stay inside the screen */
+      L = Math.min(Lcap, r * .92);   /* never so big that it touches its neighbours */
+    }
+    len = Math.max(100, L * .85);   /* all the shoes 15% smaller than the room allows, on the same circle: the highlighted one only just reaches into the heading */
+    rise = low + r * (1 - c72);
+    stage.style.setProperty("--r", r + "px");
+    /* the name label goes to the circle's centre; when that is below the screen, as high as it can go and still be "the centre":
+       level with the outer shoes, in the middle of the opening between them */
+    stage.style.setProperty("--half-name", Math.max(rise - r, low) + "px");
+  }
+  if (isRing()) {
     /* s = length of a shoe on the ring, r = ring radius (shoes nearly touching), A = length of the highlighted shoe,
        which stands on the ring at 12 o'clock and reaches up towards the heading */
     const linkBottom = document.getElementById("menu-btn").getBoundingClientRect().bottom - stage.getBoundingClientRect().top;   /* the dial starts under the header and the menu box; the boxes the menu opens lie over the dial */
@@ -151,13 +192,13 @@ function unlockSound() {
   } catch (e) {}
 }
 ["touchstart", "touchend", "pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, unlockSound, { passive: true }));
-/* the sound switch (bottom right on phones): the choice is remembered on this device */
+/* the sound switch (bottom right on phones, a box in the top left column on desktop and tablets): the choice is remembered on this device */
 let soundOn = true;
 try { soundOn = localStorage.getItem("ten-sound") !== "off"; } catch (e) {}
 const soundBtn = document.getElementById("sound");
 function showSound() {
   soundBtn.setAttribute("aria-pressed", soundOn);
-  soundBtn.setAttribute("aria-label", soundOn ? "Sound on. Tap to switch the tick sound off" : "Sound off. Tap to switch the tick sound on");
+  soundBtn.setAttribute("aria-label", soundOn ? "Sound on. Switch the tick sound off" : "Sound off. Switch the tick sound on");
 }
 showSound();
 soundBtn.addEventListener("click", () => {
@@ -182,14 +223,16 @@ function render() {
     const d = Math.min((i - idx + N) % N, (idx - i + N) % N);
     el.classList.toggle("is-active", on);
     el.classList.toggle("is-near", d === 1);
+    el.classList.toggle("is-arc", halfArc() && d <= 2);   /* half circle: five on show */
     el.querySelector(".hit").tabIndex = on ? 0 : -1;
     const sd = ((i - idx + N + N / 2) % N) - N / 2;   /* signed distance from the highlighted shoe */
     el.style.setProperty("--rel", Math.max(-1, Math.min(1, sd)));
-    el.style.setProperty("--a", ringMQ.matches ? `${i * STEP}deg` : `${sd * SPREAD}deg`);   /* full ring: every shoe keeps its own tenth of the circle, and the wheel itself turns (below) */
+    el.style.setProperty("--a", isRing() ? `${i * STEP}deg` : halfArc() ? `${(sd + step) * HALF_GAP}deg` : `${sd * SPREAD}deg`);   /* half circle: (sd + step) stays the same for a shoe while it is on show, so it rides the turning wheel */   /* like the phone ring, every shoe keeps its own tenth of the circle and the wheel itself turns (below) */
   });
   /* full ring: the whole wheel turns as one piece, so all ten shoes travel together on every turn; the angle never rewinds */
-  wheel.style.rotate = ringMQ.matches ? `${dialRot === null ? -step * STEP : dialRot}deg` : "";   /* while a finger is turning the dial, the wheel sits exactly where the finger has put it */
-  if (lastIdx !== null && idx !== lastIdx && ringMQ.matches && mode === "wheel") tick();   /* phones: one tick for every shoe that passes */
+  wheel.style.rotate = isRing() ? `${dialRot === null ? -step * STEP : dialRot}deg` : halfArc() ? `${-step * HALF_GAP}deg` : "";   /* half circle: the whole wheel spins too (CSS eases rotate); shoes fade out as they leave the five on show */
+  wheel.style.setProperty("--wrot", halfArc() ? `${-step * HALF_GAP}deg` : "0deg");   /* for the shadows: the wheel's angle once it has turned */   /* while a finger is turning the dial, the wheel sits exactly where the finger has put it */
+  if (lastIdx !== null && idx !== lastIdx && mode === "wheel") tick();   /* one tick for every shoe that passes (phones and desktop) */
   lastIdx = idx;
   showName(SHOES[idx].name);
   if (typeof showCount === "function") showCount(idx);
@@ -240,18 +283,20 @@ function openModal(i) {
   const n = String(i + 1).padStart(2, "0");
   document.getElementById("m-tag").textContent = `"${s.group.toUpperCase()}"`;
   const mImg = document.getElementById("m-img");
-  const setMain = src => { mImg.innerHTML = `<img src="${src}" alt="${s.name}">`; };
+  const setMain = src => { mImg.querySelector("img, .drawing")?.remove(); mImg.insertAdjacentHTML("afterbegin", `<img src="${src}" alt="${s.name}">`); };   /* keeps the zoom button */
   /* gallery: the three Farfetch views (side, angled, sole); the wheel cutout is not used here */
   const key = s.src ? s.src.split("/").pop().split(".")[0] : "";
   const views = s.src ? [1, 2, 3].map(n => `images/detail/${key}-${n}.jpg`) : [];
   if (views.length) setMain(views[0]);
-  else mImg.innerHTML = `<div class="drawing">${sneakerSVG({ ...SPECS[s.name], group: s.group })}</div>`;
+  else { mImg.querySelector("img, .drawing")?.remove(); mImg.insertAdjacentHTML("afterbegin", `<div class="drawing">${sneakerSVG({ ...SPECS[s.name], group: s.group })}</div>`); }
+  document.getElementById("m-zoom").hidden = !views.length;   /* a drawing has nothing to zoom into */
   const th = document.getElementById("m-thumbs");
   th.innerHTML = views.map((v, k) =>
     `<button type="button" class="${k ? "" : "is-on"}" data-src="${v}" aria-label="View ${k + 1}"><img src="${v}" alt=""></button>`).join("");
   th.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     th.querySelectorAll("button").forEach(x => x.classList.toggle("is-on", x === b));
     setMain(b.dataset.src);
+    if (zoomOpen()) { zImg.src = b.dataset.src; if (zImg.complete) zoomLayout(); }   /* zoomed in: the new view shows zoomed too */
   }));
   document.getElementById("m-price").textContent = s.price ? "$" + s.price : "-";
   const pr = document.querySelector(".price"), pin = pr.querySelector(".pin");   /* restart the swing each time, and the pin's counter-turn with it */
@@ -262,6 +307,7 @@ function openModal(i) {
   nameEl.classList.toggle("is-long", Math.max(...s.name.split(" ").map(w => w.length)) > 7);   /* VaporMax, Hyperdunk */
   document.getElementById("m-note").textContent =
     (s.note ? s.note + " " : "") + (s.group === "Revealing" ? REVEALING : GHOSTING);
+  closeZoom(true);
   modal.showModal();
   requestAnimationFrame(() => modal.classList.add("is-open"));
 }
@@ -344,18 +390,79 @@ const endCardDrag = () => {
 cardsBox.addEventListener("pointerup", endCardDrag); cardsBox.addEventListener("pointercancel", endCardDrag);
 story.addEventListener("keydown", e => { if (e.key === "ArrowRight") flyCard(1); if (e.key === "ArrowLeft") backCard(); });
 layoutCards();
-function openStory() { story.showModal(); requestAnimationFrame(() => story.classList.add("is-open")); story.querySelector(".m-text").scrollTop = 0; story.querySelector(".m-inner").scrollTop = 0; }
+function openStory() { setFullStory(false); story.showModal(); requestAnimationFrame(() => story.classList.add("is-open")); story.querySelector(".m-text").scrollTop = 0; story.querySelector(".m-inner").scrollTop = 0; }
 function closeStory() { story.classList.remove("is-open"); setTimeout(() => story.close(), 250); }
+/* "Read the full story": the pop-up becomes one wide column with the full story; the photos and the short version step aside. "Back" (or Escape) returns */
+const fullStory = document.getElementById("s-full"), fullOpen = document.getElementById("s-full-open");
+function setFullStory(on) {
+  story.classList.toggle("is-full", on);
+  fullStory.hidden = !on;
+  fullOpen.setAttribute("aria-expanded", String(on));
+  story.querySelector(".m-text").scrollTop = 0; story.querySelector(".m-inner").scrollTop = 0;
+  if (on) document.getElementById("s-full-back").focus({ preventScroll: true }); else if (story.open) fullOpen.focus({ preventScroll: true });
+}
+fullOpen.addEventListener("click", () => setFullStory(true));
+document.getElementById("s-full-back").addEventListener("click", () => setFullStory(false));
 document.getElementById("story-link").addEventListener("click", openStory);
 document.getElementById("s-close").addEventListener("click", closeStory);
-story.addEventListener("cancel", e => { e.preventDefault(); closeStory(); });
+story.addEventListener("cancel", e => { e.preventDefault(); if (story.classList.contains("is-full")) setFullStory(false); else closeStory(); });   /* Escape: first back to the short version, then closes */
 story.addEventListener("click", e => { if (e.target === story) closeStory(); });
 function closeModal() {
+  if (typeof closeZoom === "function") closeZoom(true);
   modal.classList.remove("is-open");
   setTimeout(() => modal.close(), 250);
 }
 document.getElementById("m-close").addEventListener("click", closeModal);
-modal.addEventListener("cancel", e => { e.preventDefault(); closeModal(); });
+
+/* zoom: the photo grows inside the left column of the pop-up, to twice the size that fits the column. With a mouse the photo follows the pointer
+   (pointer at the column's left edge shows the photo's left edge); with a finger, drag it round. A click or tap without a drag, the zoom box or Escape zooms back out */
+const zoom = document.getElementById("zoom"), zImg = document.getElementById("z-img"), mZoom = document.getElementById("m-zoom");
+let zw = 0, zh = 0, zx = .5, zy = .5, zDrag = null, zMoved = false;
+const zoomOpen = () => !zoom.hidden;
+function zoomLayout() {
+  const nw = zImg.naturalWidth || 1, nh = zImg.naturalHeight || 1, k = Math.min(zoom.clientWidth / nw, zoom.clientHeight / nh) * 2;
+  zw = nw * k; zh = nh * k;
+  zImg.style.width = zw + "px"; zImg.style.height = zh + "px";
+  zoomPan();
+}
+function zoomPan() {
+  const W = zoom.clientWidth, H = zoom.clientHeight;
+  const x = zw > W ? -(zw - W) * zx : (W - zw) / 2, y = zh > H ? -(zh - H) * zy : (H - zh) / 2;
+  zImg.style.transform = `translate(${x}px, ${y}px)`;
+}
+function openZoom() {
+  const img = document.querySelector("#m-img img");
+  if (!img || zoomOpen()) return;
+  zx = zy = .5; zImg.alt = img.alt;
+  zoom.hidden = false;   /* first, so the column view has its size */
+  zImg.onload = zoomLayout; zImg.src = img.src;
+  if (zImg.complete) zoomLayout();
+  mZoom.classList.add("is-on"); mZoom.setAttribute("aria-label", "Zoom back out");
+  requestAnimationFrame(() => zoom.classList.add("is-open"));
+}
+function closeZoom(now) {
+  if (!zoomOpen()) return;
+  zoom.classList.remove("is-open");
+  mZoom.classList.remove("is-on"); mZoom.setAttribute("aria-label", "Zoom into the photo");
+  if (now) zoom.hidden = true; else setTimeout(() => { if (!zoom.classList.contains("is-open")) zoom.hidden = true; }, 200);
+}
+mZoom.addEventListener("click", e => { e.stopPropagation(); zoomOpen() ? closeZoom() : openZoom(); });
+document.getElementById("m-img").addEventListener("click", e => { if (e.target.matches("img")) openZoom(); });
+zoom.addEventListener("pointermove", e => {
+  const clamp = v => Math.max(0, Math.min(1, v));
+  if (e.pointerType === "mouse") { const r = zoom.getBoundingClientRect(); zx = clamp((e.clientX - r.left) / r.width); zy = clamp((e.clientY - r.top) / r.height); zoomPan(); return; }
+  if (!zDrag) return;
+  const dx = e.clientX - zDrag.x, dy = e.clientY - zDrag.y;
+  if (Math.hypot(dx, dy) > 8) zMoved = true;
+  zx = clamp(zDrag.zx - dx / Math.max(1, zw - zoom.clientWidth)); zy = clamp(zDrag.zy - dy / Math.max(1, zh - zoom.clientHeight));
+  zoomPan();
+});
+zoom.addEventListener("pointerdown", e => { zMoved = false; if (e.pointerType !== "mouse") zDrag = { x: e.clientX, y: e.clientY, zx, zy }; });
+zoom.addEventListener("pointerup", () => { zDrag = null; });
+zoom.addEventListener("pointercancel", () => { zDrag = null; });
+zoom.addEventListener("click", () => { if (zMoved) { zMoved = false; return; } closeZoom(); });
+addEventListener("resize", () => { if (zoomOpen()) zoomLayout(); });
+modal.addEventListener("cancel", e => { e.preventDefault(); if (zoomOpen()) closeZoom(); else closeModal(); });   /* Escape: first zooms back out, then closes */
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 
 /* one shoe per scroll gesture: accumulate, then lock briefly */
@@ -398,7 +505,7 @@ function dialMove(x, y) {
 }
 window.addEventListener("touchstart", e => {
   tx = e.touches[0].clientX; ty = e.touches[0].clientY; swiped = 0; dial = null;
-  if (ringMQ.matches && mode === "wheel" && !loading && !modal.open && !story.open && e.touches.length === 1 && !e.target.closest(".switch, .story-link, .profile, .sound, .menu-btn")) {
+  if (isRing() && mode === "wheel" && !loading && !modal.open && !story.open && e.touches.length === 1 && !e.target.closest(".switch, .story-link, .profile, .sound, .menu-btn")) {
     const c = wheel.getBoundingClientRect();
     dial = { cx: c.left, cy: c.top, ang: 0, on: false, dead: parseFloat(getComputedStyle(stage).getPropertyValue("--r")) * .25 || 24 };
   }
@@ -406,7 +513,7 @@ window.addEventListener("touchstart", e => {
 window.addEventListener("touchmove", e => {
   if (ty === null || modal.open || story.open || mode === "grid") return;
   if (e.cancelable) e.preventDefault();
-  if (ringMQ.matches) { if (dial) dialMove(e.touches[0].clientX, e.touches[0].clientY); return; }
+  if (isRing()) { if (dial) dialMove(e.touches[0].clientX, e.touches[0].clientY); return; }
   const dx = tx - e.touches[0].clientX, dy = ty - e.touches[0].clientY;
   const d = Math.abs(dx) > Math.abs(dy) ? dx : dy, far = Math.abs(d);
   const want = far < SWIPE_START ? 0 : Math.sign(d) * (1 + Math.floor((far - SWIPE_START) / SWIPE_STEP));
@@ -603,14 +710,38 @@ gTop.addEventListener("pointermove", e => {
   lean(at((e.clientX - r.left) / right), at((e.clientY - r.top - top) / (r.height - top)));
 });
 gTop.addEventListener("pointerleave", () => lean(0, 0));
+/* Wheel <-> Grid: the heading (and the portrait) travel. Each heading line moves from the middle of the wheel view to its right-aligned
+   place in the grid's top row (and back), shrinking or growing on the way: the layout switches at once, then each line is drawn back
+   where it was and glides to its new place (translate + scale, so the text never re-wraps or snaps from centred to right-aligned).
+   The wheel is fitted once, to the heading's place in the wheel view, so its shoes keep their size while it fades (no growing) */
+const HEAD_EASE = "cubic-bezier(.22,.8,.25,1)";
 function setMode(m) {
+  const lines = [...document.querySelectorAll(".headline .l1, .headline .l2")], profile = document.querySelector(".profile");
+  const textRect = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const first = lines.map(textRect), pFirst = profile.getBoundingClientRect();   /* where they are drawn now, mid-glide included */
+  [...lines, profile].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  document.body.classList.add("head-flip");   /* no CSS transitions on the heading while it jumps to the new layout */
   mode = m;
   document.body.classList.toggle("mode-grid", m === "grid");
   document.querySelectorAll(".switch [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-  if (m === "grid") renderGrid();
-  /* the heading resizes over .6s; refit the wheel every frame so the shoe grows with it instead of jumping */
-  const t0 = performance.now();
-  (function tick() { fit(); if (performance.now() - t0 < 720) requestAnimationFrame(tick); })();
+  if (m === "grid") renderGrid(); else fit();
+  if (m === "wheel") {   /* Grid -> Wheel: the wheel starts small (70%) and zooms in to its normal size while it fades in; Wheel -> Grid it grows and fades out (grid.css) */
+    wheel.style.transition = "none"; wheel.style.scale = ".7";
+    void wheel.offsetWidth;
+    wheel.style.transition = ""; wheel.style.scale = "";
+  }
+  const last = lines.map(textRect), pLast = profile.getBoundingClientRect();
+  document.body.classList.remove("head-flip");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  lines.forEach((l, i) => {
+    const I = first[i], F = last[i], box = l.getBoundingClientRect();
+    if (!F.width || !I.width) return;
+    l.style.transformOrigin = `${F.left - box.left}px ${F.top - box.top}px`;   /* scale around the text's own top-left corner */
+    l.animate([{ translate: `${I.left - F.left}px ${I.top - F.top}px`, scale: `${I.width / F.width}` }, { translate: "0px 0px", scale: "1" }],
+      { duration: 600, easing: HEAD_EASE });
+  });
+  const dx = (pFirst.left + pFirst.width / 2) - (pLast.left + pLast.width / 2), dy = pFirst.top - pLast.top;
+  profile.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }], { duration: 600, easing: HEAD_EASE });
 }
 document.querySelectorAll(".switch [data-mode]").forEach(b =>
   b.addEventListener("click", e => {

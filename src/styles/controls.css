@@ -81,7 +81,7 @@
 .story .m-text { position: static; }   /* so the close button can sit on the frame, not inside the scrolling column */
 .story .m-close { position: absolute; top: 20px; right: 24px; z-index: 2; background: var(--paper); }   /* same corner as the shoe pop-up's close */
 .story .m-close:hover, .story .m-close:focus-visible { background: var(--ink); color: var(--paper); }   /* same specificity as the sticky rule, so the hover must be restated here */
-.story .m-num { margin-top: 8px; }
+.story .m-num { margin-top: auto; }   /* desktop: the text sits at the bottom of its column, white space above it; when it is taller than the column the margin is 0 and it scrolls (stacked layouts set 0 below) */
 .story .m-name { font-size: clamp(36px, 4.4vw, 72px); }
 .story .m-note { font-size: 15px; line-height: 1.5; max-width: 52ch; }
 .story .m-note + .m-note { margin-top: -4px; }
@@ -165,3 +165,34 @@
 .count .c-now { color: var(--ink); }
 .count .c-total { color: var(--ink-soft); }
 body.mode-grid .count, .stage.is-loading ~ .count { opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; }
+
+/* ---------- the full story: the story pop-up as one wide column (main.js toggles .is-full) ---------- */
+.story .m-more.s-short { all: unset; box-sizing: border-box; cursor: pointer; align-self: flex-start; flex: none; padding: 4px 0; color: var(--ink);
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.story .m-more.s-short:focus-visible { outline: 2px solid var(--tie); outline-offset: 4px; }
+.s-full[hidden] { display: none; }
+.story.is-full .m-visual, .story.is-full .m-text > :not(.m-close, .s-full) { display: none; }
+.story.is-full .m-inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.story.is-full .m-text { justify-content: flex-start; padding: 28px 4vw 56px; }
+.s-full { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 68ch; margin: 0 auto; }
+.s-full .m-num { margin-top: 16px; }
+.s-full .m-name { font-size: clamp(40px, 5.6vw, 96px); }
+.s-full .m-group { margin-bottom: 8px; }
+.s-full h3 { margin: 18px 0 -4px; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
+.s-full p { margin: 0; font-size: 17px; line-height: 1.6; }
+.s-full .s-lead { font-size: 21px; line-height: 1.45; }
+.s-full .s-source { margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--ink-soft); font-family: var(--mono); font-size: 11px; letter-spacing: .04em; line-height: 1.6; color: var(--ink-soft);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.s-back { all: unset; box-sizing: border-box; cursor: pointer; align-self: flex-start; padding: 8px 12px; border: 1px solid var(--ink);
+  font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; transition: background .2s, color .2s; }
+.s-back:hover, .s-back:focus-visible { background: var(--ink); color: var(--paper); }
+@media (max-width: 800px), (max-width: 1024px) and (orientation: portrait) {
+  .story.is-full .m-inner { display: block; }
+  .story.is-full .m-text { padding: 22px 32px 32px; }
+  .s-full .m-name { padding-right: 0; }
+}
+@media (max-width: 640px) {
+  .story.is-full .m-text { padding: 18px 16px 24px; }
+  .s-full p { font-size: 15px; } .s-full .s-lead { font-size: 18px; }
+}

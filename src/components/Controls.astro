@@ -1,6 +1,6 @@
 ---
 // The Light/Dark and Wheel/Grid switches, the phone menu and the sound button. They must follow the stage in the page (the styles use sibling selectors).
-// Their order is the Tab order after the dial: Light/Dark, Wheel/Grid, then "Read the story" (StoryModal) and the "i" box (InfoHint).
+// Their order is the Tab order after the dial: Light/Dark, Wheel/Grid, Sound, then "Read the story" (StoryModal) and the "i" box (InfoHint).
 ---
 <!-- phones: one menu box in the top right corner; it veils the page and opens Wheel, Grid, the story and Light/Dark in a column under it -->
 <div class="menu-veil" aria-hidden="true"></div>
@@ -27,11 +27,11 @@
     <svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".95" stroke-linecap="round" stroke-linejoin="round"><g class="ic"><path d="M1 1h10v10H1zM6 1v10M1 6h10"/></g></svg>Grid
   </button>
 </div>
-<!-- phones, wheel view only: switches the dial's tick sound on and off (bottom right corner) -->
-<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sound on. Tap to switch the tick sound off">
+<!-- switches the wheel's tick sound on and off. Phones, wheel view only: bottom right corner. Desktop and tablets: the third box in the top left column -->
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sound on. Switch the tick sound off">
   <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2 6h2.5L8 3v10L4.5 10H2z" />
+    <g class="ic"><path d="M2 6h2.5L8 3v10L4.5 10H2z" />
     <path class="s-on" stroke-dasharray="1.6 1.4" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" />
-    <path class="s-off" d="M10.8 6l3.6 4M14.4 6l-3.6 4" />
+    <path class="s-off" d="M10.8 6l3.6 4M14.4 6l-3.6 4" /></g>
   </svg>
 </button>
